@@ -9,14 +9,13 @@ public abstract class Passenger extends User {
     protected String phoneNumber;
 
     public Passenger(
-            int userId,
             String name,
             String email,
             String password,
             String passportNumber,
             String phoneNumber) {
 
-        super(userId, name, email, password);
+        super(name, email, password);
 
         if (passportNumber == null || passportNumber.isEmpty()) {
             throw new IllegalArgumentException("Invalid Passport number.");

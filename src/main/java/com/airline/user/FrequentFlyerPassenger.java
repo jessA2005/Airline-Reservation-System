@@ -6,7 +6,6 @@ public class FrequentFlyerPassenger extends Passenger {
     private String membershipLevel;
 
     public FrequentFlyerPassenger(
-            int userId,
             String name,
             String email,
             String password,
@@ -16,7 +15,6 @@ public class FrequentFlyerPassenger extends Passenger {
             String membershipLevel) {
 
         super(
-                userId,
                 name,
                 email,
                 password,

@@ -25,24 +25,24 @@ public class UserManager {
     }
 
     public User authenticate(String email, String password) {
-        if (email == null || email.isEmpty()) {
+        if (email == null || email.trim().isEmpty() || !email.contains("@") || email.contains(" ")) {
             throw new IllegalArgumentException("Invalid Email.");
         }
-        if (password == null || password.isEmpty()) {
+        if (password == null || password.trim().isEmpty()) {
             throw new IllegalArgumentException("Invalid Password.");
         }
 
         for (User user : users) {
-            if (user != null
-                    && user.getPassword() != null
-                    && user.getemail() != null
-                    && user.getPassword().equals(password)
-                    && user.getemail().equals(email)) {
-                user.login();
-                return user;
+            if (
+                user != null
+                && user.getPassword() != null
+                && user.getemail() != null
+                && user.getPassword().equals(password)
+                && user.getemail().equals(email)) {
+                    user.login();
+                    return user;
             }
         }
-        System.out.println("Authentication failed. Invalid email or password.");
         return null;
     }
 

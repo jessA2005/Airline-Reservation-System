@@ -3,7 +3,6 @@ package com.airline.user;
 public class StandardPassenger extends Passenger {
 
     public StandardPassenger(
-            int userId,
             String name,
             String email,
             String password,
@@ -11,7 +10,6 @@ public class StandardPassenger extends Passenger {
             String phoneNumber) {
 
         super(
-                userId,
                 name,
                 email,
                 password,
