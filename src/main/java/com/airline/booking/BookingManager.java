@@ -44,16 +44,26 @@ public class BookingManager {
     
     public Booking createBooking(Passenger passenger, Flight flight, Seat seat)
             throws SeatUnavailableException, InvalidBookingException {
-        if (passenger == null) throw new InvalidBookingException("Passenger is required.");
-        if (flight == null) throw new InvalidBookingException("Flight is required.");
-        if (seat == null) throw new InvalidBookingException("Seat is required.");
+        if (passenger == null) 
+            throw new InvalidBookingException("Passenger is required.");
+        
+        if (flight == null) 
+            throw new InvalidBookingException("Flight is required.");
+        
+        if (seat == null)
+            throw new InvalidBookingException("Seat is required.");
+        
         if (!seatManager.belongsTo(flight, seat))
             throw new InvalidBookingException("Seat " + seat.getSeatNumber() + " does not belong to flight " + flight.getFlightId() + ".");
+        
         if (hasActiveBooking(passenger, flight))
             throw new InvalidBookingException("You already have an active booking on flight " + flight.getFlightId() + ".");
+        
         if (!seat.reserve())
             throw new SeatUnavailableException("Seat " + seat.getSeatNumber() + " is not available.");
+        
         Booking booking = new Booking(passenger, flight, seat);
+        
         bookings.add(booking);
         return booking;
     }
@@ -118,24 +128,24 @@ public class BookingManager {
     }
     
     public List<Booking> getAllBookings() {
-    return new ArrayList<>(bookings);
+    return List.copyOf(bookings);
     }
     
     // console helpers (kept for testing without the UI)
-    public void displayBookings() {
-    for(Booking booking: bookings) {
-    booking.displayInfo();
-    System.out.println("*********");
-    }
-    }
+//    public void displayBookings() {
+//    for(Booking booking: bookings) {
+//    booking.displayInfo();
+//    System.out.println("*********");
+//    }
+//    }
     
-    public void displayPassengerBookings(Passenger passenger) {
-    List<Booking> found = getBookingsForPassenger(passenger);
-    if (found.isEmpty()) {
-        System.out.println("No bookings found.");
-        return;
-    }
-    for (Booking booking : found) booking.displayInfo();
-    }
+//    public void displayPassengerBookings(Passenger passenger) {
+//    List<Booking> found = getBookingsForPassenger(passenger);
+//    if (found.isEmpty()) {
+//        System.out.println("No bookings found.");
+//        return;
+//    }
+//    for (Booking booking : found) booking.displayInfo();
+//    }
     
 }

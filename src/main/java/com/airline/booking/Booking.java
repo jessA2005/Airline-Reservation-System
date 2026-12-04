@@ -104,6 +104,8 @@ public Booking(Passenger passenger, Flight flight, Seat seat) {
     public boolean isOwnedBy(Passenger other) {
         return other != null && passenger.getPassportNumber().equals(other.getPassportNumber());
     }
+    /** remove after callers render booking fields in the UI. */
+    @Deprecated
     public void displayInfo() {
     System.out.println("Booking ID: " + bookingId);
         System.out.println("Passenger: " + passenger.getPassportNumber());
