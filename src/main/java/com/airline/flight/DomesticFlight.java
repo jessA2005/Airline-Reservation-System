@@ -1,5 +1,7 @@
 package com.airline.flight;
 
+import java.time.LocalDateTime;
+
 public class DomesticFlight extends Flight {
     private double domesticTax;
 
@@ -10,6 +12,12 @@ public class DomesticFlight extends Flight {
             throw new IllegalArgumentException("Domestic tax cannot be negative.");
         }
         this.domesticTax = domesticTax;
+    }
+
+    public DomesticFlight(String flightId, double basePrice, Airport origin, Airport destination,
+                         double domesticTax, LocalDateTime departureTime, LocalDateTime arrivalTime) {
+        this(flightId, basePrice, origin, destination, domesticTax);
+        setSchedule(departureTime, arrivalTime);
     }
 
     public double getDomesticTax() {

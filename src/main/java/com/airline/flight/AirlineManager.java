@@ -5,7 +5,7 @@ import java.util.List;
 
 
 public class AirlineManager {
-    private List<Airline> airlines;
+    private final List<Airline> airlines;
 
     public AirlineManager() {
         this.airlines = new ArrayList<>();
@@ -46,6 +46,13 @@ public class AirlineManager {
         return null;
     }
 
+    /** Defensive snapshot for UI tables and reports. */
+    public List<Airline> getAllAirlines() {
+        return List.copyOf(airlines);
+    }
+
+    /** Legacy console presentation; remove after callers use getAllAirlines(). */
+    @Deprecated
     public void displayAirlines() {
         if (airlines.isEmpty()) {
             System.out.println("No airlines available.");

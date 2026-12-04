@@ -1,5 +1,7 @@
 package com.airline.flight;
 
+import java.time.LocalDateTime;
+
 public class InternationalFlight extends Flight {
     private double internationalTax;
     private String visaRequirements;
@@ -16,6 +18,13 @@ public class InternationalFlight extends Flight {
             throw new IllegalArgumentException("Visa requirements cannot be null or empty.");
         }
         this.visaRequirements = visaRequirements;
+    }
+
+    public InternationalFlight(String flightId, double basePrice, Airport origin, Airport destination,
+                               double internationalTax, String visaRequirements,
+                               LocalDateTime departureTime, LocalDateTime arrivalTime) {
+        this(flightId, basePrice, origin, destination, internationalTax, visaRequirements);
+        setSchedule(departureTime, arrivalTime);
     }
     @Override
     public double calculatePrice() {

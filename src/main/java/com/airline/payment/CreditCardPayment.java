@@ -13,8 +13,10 @@ public class CreditCardPayment implements Refundable,PaymentMethod {
         return cardHolderName;
     }
     
-    public String getCardNumber(){
-        return cardNumber;
+    /** Return only a masked value; payment credentials must never be displayed or logged. */
+    public String getMaskedCardNumber(){
+        if (cardNumber == null || cardNumber.length() < 4) return "****";
+        return "**** **** **** " + cardNumber.substring(cardNumber.length() - 4);
     }
 
     @Override 
@@ -24,7 +26,7 @@ public class CreditCardPayment implements Refundable,PaymentMethod {
         else if(cardNumber==null) throw new IllegalArgumentException("Card number cannot be null or empty");
         else if(cardNumber.trim().length()<16)    throw new IllegalArgumentException("Card number must contain at least 16 digits.");
         else  {
-            System.out.println("[Credit Card] Payment of $" + amount + " processed successfully for " + cardHolderName );
+            // This is a demo authorization. Replace with a payment provider before real use.
             return true;
         }
     }
@@ -36,7 +38,7 @@ public class CreditCardPayment implements Refundable,PaymentMethod {
         else if(cardNumber==null) throw new IllegalArgumentException("Card number cannot be null or empty");
         else if(cardNumber.trim().length()<16)    throw new IllegalArgumentException("Card number must contain at least 16 digits.");
         else  {
-            System.out.println("[Credit Card] Refund of $" + amount + " initiated for " + cardHolderName + ". Funds will reflect within 3-5 business days." );
+            // This is a demo refund. Replace with a payment provider before real use.
             return true;
         }
 

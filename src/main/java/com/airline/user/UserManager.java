@@ -2,10 +2,11 @@ package com.airline.user;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class UserManager {
 
-    private List<User> users = new ArrayList<User>();
+    private final List<User> users = new ArrayList<>();
 
     public String registerUser(User user) {
         if (user == null) {
@@ -15,8 +16,8 @@ public class UserManager {
             throw new IllegalArgumentException("User with ID " + user.getUserId() + " already exists.");
         }
         for (User u : users) {
-            if (u.getemail() != null && u.getemail().equals(user.getemail())) {
-                throw new IllegalArgumentException("User with email " + user.getemail() + " already exists.");
+            if (u.getEmail().equalsIgnoreCase(user.getEmail())) {
+                throw new IllegalArgumentException("User with email " + user.getEmail() + " already exists.");
             }
         }
 
@@ -35,15 +36,12 @@ public class UserManager {
             throw new IllegalArgumentException("Please enter your password.");
         }
 
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         for (User user : users) {
-            if (
-                user != null
-                && user.getPassword() != null
-                && user.getemail() != null
-                && user.getPassword().equals(password)
-                && user.getemail().equals(email)) {
-                    user.login();
-                    return user;
+            if (user != null && user.getEmail().toLowerCase(Locale.ROOT).equals(normalizedEmail)
+                    && user.passwordMatches(password)) {
+                user.login();
+                return user;
             }
         }
         return null;
@@ -72,6 +70,13 @@ public class UserManager {
         return false;
     }
 
+    /** A defensive snapshot suitable for admin screens and reports. */
+    public List<User> getAllUsers() {
+        return List.copyOf(users);
+    }
+
+    /** Legacy text presentation; remove once callers use getAllUsers() and render in the UI. */
+    @Deprecated
     public String displayUsers() {
         if (users.isEmpty()) {
             return "No users registered in the system.";

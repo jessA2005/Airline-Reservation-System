@@ -6,7 +6,8 @@ public abstract class User {
     private static int usercount = 1;
     protected String name;
     protected String email;
-    protected String password;
+    // Credentials stay private; callers should authenticate through UserManager.
+    private final String password;
     protected boolean isLoggedIn;
 
     public User(String name, String email, String password) {
@@ -23,7 +24,7 @@ public abstract class User {
 
         this.userId = usercount++;
         this.name = name;
-        this.email = email;
+        this.email = email.trim();
         this.password = password;
         this.isLoggedIn = false;
     }
@@ -53,16 +54,15 @@ public abstract class User {
         return userId;
     }
 
-    public String getName() {
-        return name;
-    }
 
-    public String getemail() {
+
+    public String getEmail() {
         return email;
     }
 
-    public String getPassword() {
-        return password;
+    /** Used by UserManager without exposing credentials to UI or other callers. */
+    boolean passwordMatches(String candidate) {
+        return password.equals(candidate);
     }
     public boolean isLoggedIn() {
         return isLoggedIn;

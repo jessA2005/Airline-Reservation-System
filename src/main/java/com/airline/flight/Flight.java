@@ -1,10 +1,14 @@
 package com.airline.flight;
 
+import java.time.LocalDateTime;
+
 public abstract class Flight implements Comparable<Flight> {
     protected String flightId;
     protected double basePrice;
     protected Airport origin;
     protected Airport destination;
+    private LocalDateTime departureTime;
+    private LocalDateTime arrivalTime;
 
     public Flight(String flightId, double basePrice, Airport origin, Airport destination) {
         setFlightId(flightId);
@@ -12,6 +16,29 @@ public abstract class Flight implements Comparable<Flight> {
         setOrigin(origin);
         setDestination(destination);
     }
+
+    /** Schedule-aware constructor; prefer this for new flights shown in the booking flow. */
+    public Flight(String flightId, double basePrice, Airport origin, Airport destination,
+                  LocalDateTime departureTime, LocalDateTime arrivalTime) {
+        this(flightId, basePrice, origin, destination);
+        setSchedule(departureTime, arrivalTime);
+    }
+
+    public void setSchedule(LocalDateTime departureTime, LocalDateTime arrivalTime) {
+        if (departureTime == null || arrivalTime == null) {
+            throw new IllegalArgumentException("Departure and arrival times are required.");
+        }
+        if (!arrivalTime.isAfter(departureTime)) {
+            throw new IllegalArgumentException("Arrival time must be after departure time.");
+        }
+        this.departureTime = departureTime;
+        this.arrivalTime = arrivalTime;
+    }
+
+    /** Null for legacy flights created without schedule data. */
+    public LocalDateTime getDepartureTime() { return departureTime; }
+    /** Null for legacy flights created without schedule data. */
+    public LocalDateTime getArrivalTime() { return arrivalTime; }
 
     public String getFlightId() {
         return flightId;

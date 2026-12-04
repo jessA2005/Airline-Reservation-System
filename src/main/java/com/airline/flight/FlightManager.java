@@ -63,9 +63,16 @@ public class FlightManager {
                 result.add(flight);
             }
         }
-        return result;
+        return List.copyOf(result);
     }
 
+    /** A defensive snapshot for UI tables; the manager retains ownership of its collection. */
+    public List<Flight> getAllFlights() {
+        return List.copyOf(flights);
+    }
+
+    /** Legacy console presentation; remove after all callers consume getAllFlights(). */
+    @Deprecated
     public void displayFlights() {
         if (flights.isEmpty()) {
             System.out.println("No flights available.");

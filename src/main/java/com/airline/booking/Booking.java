@@ -1,10 +1,25 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package com.airline.booking;
-
 import com.airline.user.Passenger;
 import com.airline.flight.Flight;
 import com.airline.booking.exception.InvalidBookingException;
 import java.util.UUID;
 
+/**
+ *
+ * @author yasmaan
+ */
+
+/****
+ * METHODS
+ * confirmBooking(), cancelBooking(), calculateTotal(), 
+ * getBookingId(), getPassenger(),getFlight(), getSeat(), getStatus()
+ * getTotalAmount(), displayInfo()
+ * 
+*/
 public class Booking {
     private final String bookingId;
     private BookingStatus status;
@@ -20,7 +35,7 @@ public Booking(Passenger passenger, Flight flight, Seat seat) {
     if (seat == null) throw new IllegalArgumentException("Seat cannot be null.");
     this.bookingId = UUID.randomUUID().toString();
     this.passenger = passenger;
-    this.flight = flight;
+     this.flight = flight;
     this.seat = seat;
     this.status = BookingStatus.PENDING;
     calculateTotal(); // price is known as soon as the booking exists (for the review screen)
@@ -64,6 +79,7 @@ public Booking(Passenger passenger, Flight flight, Seat seat) {
     public String getPaymentId() {
         return paymentId;
     }
+    // getters for Javafx TableView columns(PropertyValueFactory)
     public String getFlightId() {
         return flight.getFlightId();
     }
@@ -88,6 +104,8 @@ public Booking(Passenger passenger, Flight flight, Seat seat) {
     public boolean isOwnedBy(Passenger other) {
         return other != null && passenger.getPassportNumber().equals(other.getPassportNumber());
     }
+    /** remove after callers render booking fields in the UI. */
+    @Deprecated
     public void displayInfo() {
     System.out.println("Booking ID: " + bookingId);
         System.out.println("Passenger: " + passenger.getPassportNumber());
