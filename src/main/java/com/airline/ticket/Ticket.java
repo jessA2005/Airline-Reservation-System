@@ -44,9 +44,4 @@ public Ticket(String ticketId, Booking booking) {
         this.status = TicketStatus.CANCELLED;
     }
 
-    public void displayInfo() {
-        System.out.println("ID: " + ticketId);
-        System.out.println("Status: " + status);
-        booking.displayInfo();
-    }
 }
