@@ -1,5 +1,6 @@
 package com.airline.ui;
 
+import com.airline.ui.controller.LoginController;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,19 +14,25 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-
 public class LoginView extends Application {
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage primaryStage) {
+        primaryStage.setTitle("Airline");
+        primaryStage.setScene(getScene(primaryStage));
+        primaryStage.setMinWidth(880);
+        primaryStage.setMinHeight(600);
+        primaryStage.show();
+    }
 
+    public Scene getScene(Stage primaryStage) {
         StackPane mainlayout = new StackPane();
         mainlayout.getStyleClass().add("mainlayout");
 
         HBox loginlayout = new HBox();
         loginlayout.getStyleClass().add("loginlayout");
-        loginlayout.setMaxSize(820, 520);
-        loginlayout.setPrefSize(820, 520);
+        loginlayout.setPrefSize(820, 560);
+        loginlayout.setMaxSize(820, 560);
 
         VBox sidePanel = new VBox(20);
         sidePanel.getStyleClass().add("sidePanel");
@@ -33,7 +40,6 @@ public class LoginView extends Application {
         sidePanel.setMinWidth(340);
         sidePanel.setAlignment(Pos.CENTER);
         sidePanel.setPadding(new Insets(36));
-
 
         Image logoImg = new Image(getClass().getResourceAsStream("images/logo.png"));
         ImageView logoView = new ImageView(logoImg);
@@ -56,20 +62,20 @@ public class LoginView extends Application {
 
         Label welcomelabel = new Label("Welcome");
         welcomelabel.getStyleClass().add("welcomelabel");
-        VBox.setMargin(welcomelabel, new Insets(0, 0, 10, 0)); 
+        VBox.setMargin(welcomelabel, new Insets(0, 0, 10, 0));
 
         Label emaillabel = new Label("Email");
         emaillabel.getStyleClass().add("field-label");
-        VBox.setMargin(emaillabel, new Insets(0, 0, 4, 0));  
+        VBox.setMargin(emaillabel, new Insets(0, 0, 4, 0));
 
         TextField emailField = new TextField();
         emailField.setPromptText("airline@example.com");
         emailField.getStyleClass().add("input-field");
-        VBox.setMargin(emailField, new Insets(0, 0, 12, 0));  
+        VBox.setMargin(emailField, new Insets(0, 0, 12, 0));
 
         Label passwordlabel = new Label("Password");
         passwordlabel.getStyleClass().add("field-label");
-        VBox.setMargin(passwordlabel, new Insets(0, 0, 4, 0)); 
+        VBox.setMargin(passwordlabel, new Insets(0, 0, 4, 0));
 
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Your password");
@@ -77,8 +83,12 @@ public class LoginView extends Application {
 
         Button signinButton = new Button("Sign in");
         signinButton.getStyleClass().add("signin-button");
-        signinButton.setMaxWidth(Double.MAX_VALUE); 
+        signinButton.setMaxWidth(Double.MAX_VALUE);
         VBox.setMargin(signinButton, new Insets(18, 0, 14, 0));
+
+        LoginController l1 = new LoginController(emailField, passwordField);
+        signinButton.setOnAction(e -> l1.onLoginBtnClicked());
+        passwordField.setOnAction(e -> l1.onLoginBtnClicked());
 
         HBox signupRow = new HBox(5);
         signupRow.setAlignment(Pos.CENTER_LEFT);
@@ -90,11 +100,13 @@ public class LoginView extends Application {
         Button createAccountBtn = new Button("Start flying.");
         createAccountBtn.getStyleClass().add("create-account-btn");
         createAccountBtn.setOnAction(e -> {
+            SignUpView signUpView = new SignUpView();
+            primaryStage.setScene(signUpView.getScene(primaryStage));
         });
 
         signupRow.getChildren().addAll(newPromptLabel, createAccountBtn);
 
-        VBox demoBox = new VBox(8); 
+        VBox demoBox = new VBox(8);
         demoBox.getStyleClass().add("demo-box");
 
         Label demoTitle = new Label("Try a demo account");
@@ -105,24 +117,15 @@ public class LoginView extends Application {
 
         Button adminBtn = new Button("Admin");
         adminBtn.getStyleClass().add("demo-btn");
-        adminBtn.setOnAction(e -> {
-            emailField.setText("admin@mail.com");
-            passwordField.setText("admin123");
-        });
+        adminBtn.setOnAction(e -> l1.fillDemoAccount("admin@mail.com", "admin123"));
 
         Button passengerBtn = new Button("Passenger");
         passengerBtn.getStyleClass().add("demo-btn");
-        passengerBtn.setOnAction(e -> {
-            emailField.setText("passenger@mail.com");
-            passwordField.setText("pass123");
-        });
+        passengerBtn.setOnAction(e -> l1.fillDemoAccount("passenger@mail.com", "pass123"));
 
         Button frequentFlyerBtn = new Button("Frequent flyer");
         frequentFlyerBtn.getStyleClass().add("demo-btn");
-        frequentFlyerBtn.setOnAction(e -> {
-            emailField.setText("flyer@mail.com");
-            passwordField.setText("flyer123");
-        });
+        frequentFlyerBtn.setOnAction(e -> l1.fillDemoAccount("flyer@mail.com", "flyer123"));
 
         demoButtonsRow.getChildren().addAll(adminBtn, passengerBtn, frequentFlyerBtn);
         demoBox.getChildren().addAll(demoTitle, demoButtonsRow);
@@ -136,13 +139,10 @@ public class LoginView extends Application {
 
         Scene loginscene = new Scene(mainlayout, 1024, 640);
         loginscene.getStylesheets().add(getClass().getResource("css/style.css").toExternalForm());
-        
-        stage.setTitle("Airline");
-        stage.setScene(loginscene);
-        stage.setMinWidth(880);
-        stage.setMinHeight(600);
-        stage.show();
+
+        return loginscene;
     }
+
     public static void main(String[] args) {
         launch(args);
     }
