@@ -82,7 +82,7 @@ public abstract class Passenger extends User {
         }
     }
 
-    public abstract void displayInfo();
+    public abstract String displayInfo();
 
     public String getPassportNumber() {
         return passportNumber;

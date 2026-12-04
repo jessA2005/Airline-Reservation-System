@@ -3,8 +3,6 @@ package com.airline.flight;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class AirlineManager {
     private List<Airline> airlines;

@@ -7,7 +7,7 @@ public class UserManager {
 
     private List<User> users = new ArrayList<User>();
 
-    public void registerUser(User user) {
+    public String registerUser(User user) {
         if (user == null) {
             throw new IllegalArgumentException("User cannot be null.");
         }
@@ -21,15 +21,18 @@ public class UserManager {
         }
 
         users.add(user);
-        System.out.println("User registered successfully: " + user.getProfile());
+        return "User registered Successfully";
     }
 
     public User authenticate(String email, String password) {
-        if (email == null || email.trim().isEmpty() || !email.contains("@") || email.contains(" ")) {
-            throw new IllegalArgumentException("Invalid Email.");
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Please enter your email.");
+        }
+        if (!email.contains("@") || email.contains(" ")) {
+            throw new IllegalArgumentException("Invalid Email format.");
         }
         if (password == null || password.trim().isEmpty()) {
-            throw new IllegalArgumentException("Invalid Password.");
+            throw new IllegalArgumentException("Please enter your password.");
         }
 
         for (User user : users) {
@@ -69,22 +72,24 @@ public class UserManager {
         return false;
     }
 
-    public void displayUsers() {
-        System.out.println("\n--- System Users ---");
+    public String displayUsers() {
         if (users.isEmpty()) {
-            System.out.println("No users registered in the system.");
-            return;
+            return "No users registered in the system.";
         }
 
+        StringBuilder sb = new StringBuilder();
         for (User user : users) {
             if (user == null) {
                 continue;
             }
             if (user instanceof Passenger) {
-                ((Passenger) user).displayInfo();
+                sb.append(((Passenger) user).displayInfo());
             } else {
-                System.out.println("Admin - " + user.getProfile());
+                sb.append("Admin: ").append(user.getProfile());
             }
+            sb.append("\n----------------------\n");
         }
+
+        return sb.toString();
     }
 }

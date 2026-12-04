@@ -1,4 +1,5 @@
 package com.airline.flight;
+
 public class Airline {
     private String airlineId;
     private String name;

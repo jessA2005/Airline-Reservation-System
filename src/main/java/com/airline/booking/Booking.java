@@ -1,24 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.airline.booking;
+
 import com.airline.user.Passenger;
 import com.airline.flight.Flight;
 import java.util.UUID;
 
-/**
- *
- * @author yasmaan
- */
-
-/****
- * METHODS
- * confirmBooking(), cancelBooking(), calculateTotal(), 
- * getBookingId(), getPassenger(),getFlight(), getSeat(), getStatus()
- * getTotalAmount(), displayInfo()
- * 
-*/
 public class Booking {
     private final String bookingId;
     private BookingStatus status;
@@ -30,7 +15,7 @@ public class Booking {
 public Booking(String bookingId, Passenger passenger, Flight flight, Seat seat) {
     this.bookingId = UUID.randomUUID().toString();
     this.passenger = passenger;
-     this.flight = flight;
+    this.flight = flight;
     this.seat = seat;
     this.status = BookingStatus.PENDING;
 }
@@ -42,13 +27,13 @@ public Booking(String bookingId, Passenger passenger, Flight flight, Seat seat) 
     public void cancelBooking() {
     if(status!=BookingStatus.CANCELLED) {
     status = BookingStatus.CANCELLED;
-    seat.release(); //handle release error?
+    seat.release();
     }
     }
-    //getters start
+
     public double calculateTotal() {
-    totalAmount = flight.calculatePrice();
-    return totalAmount;
+        totalAmount = flight.calculatePrice();
+        return totalAmount;
     }
     public String getBookingId() {
         return bookingId;
@@ -68,14 +53,14 @@ public Booking(String bookingId, Passenger passenger, Flight flight, Seat seat) 
     public double getTotalAmount() {
         return totalAmount;
     }
-    //getters end
-    public void displayInfo() {
-    System.out.println("Booking ID: " + bookingId);
-        System.out.println("Passenger: " + passenger.getPassportNumber());
-        System.out.println("Flight: " + flight.getFlightId());
-        System.out.println("Seat: " + seat.getSeatNumber());
-        System.out.println("Status: " + status);
-        System.out.println("Total: " + totalAmount);
+
+    public String displayInfo() {
+        return "Booking ID: " + bookingId +
+                "Passenger: " + passenger.getPassportNumber() +
+                "Flight: " + flight.getFlightId() +
+                "Seat: " + seat.getSeatNumber() +
+                "Status: " + status +
+                "Total: " + totalAmount;
     }
 
 }

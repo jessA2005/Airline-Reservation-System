@@ -65,7 +65,7 @@ public abstract class Flight implements Comparable<Flight> {
 
     public abstract double calculatePrice();
 
-    public abstract void displayInfo();
+    public abstract String displayInfo();
 
     @Override
     public int compareTo(Flight other) {

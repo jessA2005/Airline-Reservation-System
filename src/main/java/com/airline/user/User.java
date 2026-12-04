@@ -11,14 +11,14 @@ public abstract class User {
 
     public User(String name, String email, String password) {
 
-        if (name == null || name.isEmpty()) {
-            throw new IllegalArgumentException("Name cannot be null or empty.");
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be empty.");
         }
         if (email == null || email.trim().isEmpty() || !email.contains("@") || email.contains(" ")) {
             throw new IllegalArgumentException("Invalid email format.");
         }
         if (password == null || password.isEmpty()) {
-            throw new IllegalArgumentException("Password cannot be null or empty.");
+            throw new IllegalArgumentException("Password cannot be empty.");
         }
 
         this.userId = usercount++;
@@ -28,16 +28,11 @@ public abstract class User {
         this.isLoggedIn = false;
     }
 
-    public boolean login() {
+    public void login() {
         if (isLoggedIn) {
-            System.out.println(name + " is already logged in.");
-            return true;
+            throw new IllegalStateException(name + " is already logged in.");
         }
-
         isLoggedIn = true;
-        System.out.println(name + " has successfully Logged in.");
-
-        return true;
     }
 
     public void logout() {
@@ -46,7 +41,6 @@ public abstract class User {
         }
 
         isLoggedIn = false;
-        System.out.println(name + " has successfully Logged out.");
     }
 
     public String getProfile() {
@@ -73,5 +67,4 @@ public abstract class User {
     public boolean isLoggedIn() {
         return isLoggedIn;
     }
-
 }
