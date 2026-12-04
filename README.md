@@ -158,7 +158,7 @@ classDiagram
         -Seat seat
         +confirmBooking() void
         +cancelBooking() void
-        +calculateTotal() double
+        +calculateTotal() double%
         +displayInfo() void
     }
 
