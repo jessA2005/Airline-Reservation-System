@@ -6,7 +6,12 @@ import java.util.UUID;
 import com.airline.booking.Booking;
 
 public class TicketManager {
-    private final List<Ticket> tickets = new ArrayList<Ticket>();
+    private final List<Ticket> tickets = new ArrayList<>();
+
+    /** Defensive snapshot for ticket history screens. */
+    public List<Ticket> getAllTickets() {
+        return List.copyOf(tickets);
+    }
 
     public Ticket generateTicket(Booking booking) {
         if (booking == null || booking.getFlight() == null || booking.getSeat() == null) {
@@ -58,11 +63,12 @@ public class TicketManager {
         ticket.cancelTicket();
     }
 
+    /** Legacy console presentation; use findTicket() and render the returned ticket in the UI. */
+    @Deprecated
     public void displayTicket(String ticketId) {
         Ticket ticket = findTicket(ticketId);
         if (ticket == null) {
             throw new IllegalArgumentException("Ticket not found");
         }
-        ticket.displayInfo();
     }
 }

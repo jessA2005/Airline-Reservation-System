@@ -3,42 +3,37 @@ package com.airline.user;
 public abstract class User {
 
     protected int userId;
+    private static int usercount = 1;
     protected String name;
     protected String email;
-    protected String password;
+    // Credentials stay private; callers should authenticate through UserManager.
+    private final String password;
     protected boolean isLoggedIn;
 
-    public User(int userId, String name, String email, String password) {
-        if (userId <= 0) {
-            throw new IllegalArgumentException("User ID must be positive.");
+    public User(String name, String email, String password) {
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be empty.");
         }
-        if (name == null || name.isEmpty()) {
-            throw new IllegalArgumentException("Name cannot be null or empty.");
-        }
-        if (email == null || email.isEmpty() || !email.contains("@") || email.contains(" ")) {
+        if (email == null || email.trim().isEmpty() || !email.contains("@") || email.contains(" ")) {
             throw new IllegalArgumentException("Invalid email format.");
         }
         if (password == null || password.isEmpty()) {
-            throw new IllegalArgumentException("Password cannot be null or empty.");
+            throw new IllegalArgumentException("Password cannot be empty.");
         }
 
-        this.userId = userId;
+        this.userId = usercount++;
         this.name = name;
-        this.email = email;
+        this.email = email.trim();
         this.password = password;
         this.isLoggedIn = false;
     }
 
-    public boolean login() {
+    public void login() {
         if (isLoggedIn) {
-            System.out.println(name + " is already logged in.");
-            return true;
+            throw new IllegalStateException(name + " is already logged in.");
         }
-
         isLoggedIn = true;
-        System.out.println(name + " has successfully Logged in.");
-
-        return true;
     }
 
     public void logout() {
@@ -47,7 +42,6 @@ public abstract class User {
         }
 
         isLoggedIn = false;
-        System.out.println(name + " has successfully Logged out.");
     }
 
     public String getProfile() {
@@ -60,12 +54,17 @@ public abstract class User {
         return userId;
     }
 
-    public String getemail() {
+
+
+    public String getEmail() {
         return email;
     }
 
-    public String getPassword() {
-        return password;
+    /** Used by UserManager without exposing credentials to UI or other callers. */
+    boolean passwordMatches(String candidate) {
+        return password.equals(candidate);
     }
-
+    public boolean isLoggedIn() {
+        return isLoggedIn;
+    }
 }
