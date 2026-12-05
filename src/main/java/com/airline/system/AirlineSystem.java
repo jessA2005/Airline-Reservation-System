@@ -50,7 +50,7 @@ public final class AirlineSystem {
         paymentManager = new PaymentManager();
     }
 
-    public static synchronized AirlineSystem getInstance() {
+    public static AirlineSystem getInstance() {
         if (instance == null) {
             instance = new AirlineSystem();
         }
@@ -58,7 +58,7 @@ public final class AirlineSystem {
     }
 
     /** for tests or logout or reset */
-    public static synchronized void reset() {
+    public static void reset() {
         instance = new AirlineSystem();
     }
 
