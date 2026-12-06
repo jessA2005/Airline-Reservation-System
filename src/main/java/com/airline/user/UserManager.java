@@ -70,12 +70,11 @@ public class UserManager {
         return false;
     }
 
-    /** A defensive snapshot suitable for admin screens and reports. */
+ 
     public List<User> getAllUsers() {
         return List.copyOf(users);
     }
 
-    /** Legacy text presentation; remove once callers use getAllUsers() and render in the UI. */
     @Deprecated
     public String displayUsers() {
         if (users.isEmpty()) {
