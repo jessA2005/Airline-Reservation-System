@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class UserPasswordTest {
 
     @Test
-    void storesBcryptHashRatherThanPlaintext() throws ReflectiveOperationException {
+    void storesBcryptHash() throws ReflectiveOperationException {
         String plainPassword = "correct horse battery staple";
         User user = passenger(plainPassword);
 
