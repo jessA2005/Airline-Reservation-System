@@ -11,8 +11,10 @@ public class DigitalWalletPayment implements Refundable , PaymentMethod {
     public String getWalletProvider(){
         return walletProvider;
     }
-    public String getWalletAccount(){
-        return walletAccount;
+    /** Return a masked value; wallet account details must not be displayed or logged. */
+    public String getMaskedWalletAccount(){
+        if (walletAccount == null || walletAccount.length() < 4) return "****";
+        return "****" + walletAccount.substring(walletAccount.length() - 4);
     }
 
     @Override 
@@ -22,7 +24,7 @@ public class DigitalWalletPayment implements Refundable , PaymentMethod {
         else if (walletProvider==null||walletProvider.trim().isEmpty()) throw new IllegalArgumentException("Wallet provider cannot be null or empty.");
         else if (walletAccount==null||walletAccount.trim().isEmpty())  throw new IllegalArgumentException("Wallet account cannot be null or empty.");
         else  {
-            System.out.println("[Digital Wallet] Payment of $" + amount + " processed successfully via " + walletProvider + " (" + walletAccount + ").");
+            // This is a demo authorization. Replace with a payment provider before real use.
             return true;
         }
 
@@ -34,8 +36,7 @@ public class DigitalWalletPayment implements Refundable , PaymentMethod {
         else if(walletProvider==null||walletProvider.trim().isEmpty())   throw new IllegalArgumentException("Wallet provider cannot be null or empty.");
         else if(walletAccount==null||walletAccount.trim().isEmpty()) throw new IllegalArgumentException("Wallet account cannot be null or empty.");
         else  {
-            System.out.println("[Digital Wallet] Instant refund of $" + amount + " credited to " + walletProvider + " account (" + walletAccount + ")." );
-            System.out.println(" Zero refund fees");
+            // This is a demo refund. Replace with a payment provider before real use.
             return true;
         }
 

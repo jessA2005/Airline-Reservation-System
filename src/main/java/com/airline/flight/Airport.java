@@ -57,6 +57,8 @@ public class Airport {
         this.country = country;
     }
 
+    /** Legacy console presentation; remove after callers render airport fields in the UI. */
+    @Deprecated
     public void displayInfo() {
         System.out.println("Airport: " + name + " (" + airportCode + ") - " + city + ", " + country);
     }

@@ -1,4 +1,5 @@
 package com.airline.flight;
+
 public class Airline {
     private String airlineId;
     private String name;
@@ -43,6 +44,8 @@ public class Airline {
         this.country = country;
     }
 
+    /** Legacy console presentation; remove after callers render airline fields in the UI. */
+    @Deprecated
     public void displayInfo() {
         System.out.println("Airline ID: " + airlineId + " | Name: " + name + " | Country: " + country);
     }

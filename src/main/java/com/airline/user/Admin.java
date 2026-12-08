@@ -127,12 +127,12 @@ public class Admin extends User {
         System.out.println("Admin " + name + " is viewing all system bookings:");
 
         try {
-            if (bookingManager.getBookings() == null || bookingManager.getBookings().isEmpty()) {
+            if (bookingManager.getAllBookings() == null || bookingManager.getAllBookings().isEmpty()) {
                 System.out.println("No bookings in the system.");
                 return;
             }
 
-            for (Booking booking : bookingManager.getBookings()) {
+            for (Booking booking : bookingManager.getAllBookings()) {
                 if (booking != null) {
                     booking.displayInfo();
                 }

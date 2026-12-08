@@ -5,6 +5,7 @@
 package com.airline.booking;
 import com.airline.user.Passenger;
 import com.airline.flight.Flight;
+import com.airline.booking.exception.InvalidBookingException;
 import java.util.UUID;
 
 /**
@@ -26,30 +27,37 @@ public class Booking {
     private final Passenger passenger;
     private final Flight flight;
     private final Seat seat;
+    private String paymentId; // set once the booking is paid for (null until then)
     
-public Booking(String bookingId, Passenger passenger, Flight flight, Seat seat) {
+public Booking(Passenger passenger, Flight flight, Seat seat) {
+    if (passenger == null) throw new IllegalArgumentException("Passenger cannot be null.");
+    if (flight == null) throw new IllegalArgumentException("Flight cannot be null.");
+    if (seat == null) throw new IllegalArgumentException("Seat cannot be null.");
     this.bookingId = UUID.randomUUID().toString();
     this.passenger = passenger;
      this.flight = flight;
     this.seat = seat;
     this.status = BookingStatus.PENDING;
+    calculateTotal(); // price is known as soon as the booking exists (for the review screen)
 }
-    public void confirmBooking() {
-    if (status == BookingStatus.PENDING && !seat.isAvailable())
-            status = BookingStatus.CONFIRMED;
-   
+    public void confirmBooking() throws InvalidBookingException {
+    if (status != BookingStatus.PENDING)
+        throw new InvalidBookingException("Only pending bookings can be confirmed (current status: " + status + ").");
+    if (seat.isAvailable())
+        throw new InvalidBookingException("Seat " + seat.getSeatNumber() + " is not reserved for this booking.");
+    status = BookingStatus.CONFIRMED;
     }
-    public void cancelBooking() {
-    if(status!=BookingStatus.CANCELLED) {
+    public void cancelBooking() throws InvalidBookingException {
+    if (status == BookingStatus.CANCELLED)
+        throw new InvalidBookingException("Booking is already cancelled.");
     status = BookingStatus.CANCELLED;
-    seat.release(); //handle release error?
+    seat.release();
     }
-    }
-    //getters start
     public double calculateTotal() {
-    totalAmount = flight.calculatePrice();
+    totalAmount = flight.calculatePrice() * seat.getSeatClass().getPriceMultiplier();
     return totalAmount;
     }
+    //getters start
     public String getBookingId() {
         return bookingId;
     }
@@ -68,14 +76,48 @@ public Booking(String bookingId, Passenger passenger, Flight flight, Seat seat) 
     public double getTotalAmount() {
         return totalAmount;
     }
+    public String getPaymentId() {
+        return paymentId;
+    }
+    // getters for Javafx TableView columns(PropertyValueFactory)
+    public String getFlightId() {
+        return flight.getFlightId();
+    }
+    public String getSeatNumber() {
+        return seat.getSeatNumber();
+    }
+    public SeatClass getSeatClass() {
+        return seat.getSeatClass();
+    }
+    public String getPassportNumber() {
+        return passenger.getPassportNumber();
+    }
+    public String getPassengerName() {
+        return passenger.getName();
+    }
     //getters end
+    public void attachPayment(String paymentId) {
+        if (paymentId == null || paymentId.isBlank())
+            throw new IllegalArgumentException("Payment ID cannot be empty.");
+        this.paymentId = paymentId;
+    }
+    public boolean isOwnedBy(Passenger other) {
+        return other != null && passenger.getPassportNumber().equals(other.getPassportNumber());
+    }
+    /** remove after callers render booking fields in the UI. */
+    @Deprecated
     public void displayInfo() {
     System.out.println("Booking ID: " + bookingId);
         System.out.println("Passenger: " + passenger.getPassportNumber());
         System.out.println("Flight: " + flight.getFlightId());
-        System.out.println("Seat: " + seat.getSeatNumber());
+        System.out.println("Seat: " + seat.getSeatNumber() + " (" + seat.getSeatClass() + ")");
         System.out.println("Status: " + status);
         System.out.println("Total: " + totalAmount);
+    }
+    @Override
+    public String toString() {
+        return flight.getFlightId() + " | Seat " + seat.getSeatNumber() + " (" + seat.getSeatClass() + ") | "
+                + status + " | " + String.format("%.2f", totalAmount);
     }
 
 }

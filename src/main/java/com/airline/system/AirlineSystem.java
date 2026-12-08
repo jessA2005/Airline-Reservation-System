@@ -1,0 +1,127 @@
+package com.airline.system;
+
+import java.util.UUID;
+
+import com.airline.booking.Booking;
+import com.airline.booking.BookingManager;
+import com.airline.booking.BookingStatus;
+import com.airline.booking.SeatManager;
+import com.airline.booking.exception.BookNotFoundException;
+import com.airline.booking.exception.InvalidBookingException;
+import com.airline.flight.AirlineManager;
+import com.airline.flight.FlightManager;
+import com.airline.payment.Payment;
+import com.airline.payment.PaymentManager;
+import com.airline.payment.PaymentMethod;
+import com.airline.ticket.Ticket;
+import com.airline.ticket.TicketManager;
+import com.airline.ticket.TicketStatus;
+import com.airline.user.Passenger;
+import com.airline.user.UserManager;
+
+/**
+ * Single shared entry point for the UI (Simpleton Design Pattern :) ).
+ *
+ * Every JavaFX controller should use {@code AirlineSystem.getInstance()} so
+ * they all see the same data, instead of creating their own managers.
+ *
+ * It also coordinates flow
+ * (booking -> payment -> ticket, and cancel -> ticket -> refund).
+ */
+public final class AirlineSystem {
+
+    private static AirlineSystem instance;
+
+    private final UserManager userManager;
+    private final FlightManager flightManager;
+    private final AirlineManager airlineManager;
+    private final SeatManager seatManager;
+    private final BookingManager bookingManager;
+    private final TicketManager ticketManager;
+    private final PaymentManager paymentManager;
+
+    private AirlineSystem() {
+        userManager = new UserManager();
+        flightManager = new FlightManager();
+        airlineManager = new AirlineManager();
+        seatManager = new SeatManager();
+        bookingManager = new BookingManager(seatManager);
+        ticketManager = new TicketManager();
+        paymentManager = new PaymentManager();
+    }
+
+    public static AirlineSystem getInstance() {
+        if (instance == null) {
+            instance = new AirlineSystem();
+        }
+        return instance;
+    }
+
+    /** for tests or logout or reset */
+    public static void reset() {
+        instance = new AirlineSystem();
+    }
+
+    // manager access 
+
+    public UserManager getUserManager() { return userManager; }
+    public FlightManager getFlightManager() { return flightManager; }
+    public AirlineManager getAirlineManager() { return airlineManager; }
+    public SeatManager getSeatManager() { return seatManager; }
+    public BookingManager getBookingManager() { return bookingManager; }
+    public TicketManager getTicketManager() { return ticketManager; }
+    public PaymentManager getPaymentManager() { return paymentManager; }
+
+    /**
+     * Step 2: pay for a pending booking. On success the booking is CONFIRMED
+     * and a ticket is made. On failure the booking stays PENDING so the
+     * user can retry with another payment method.
+     */
+    public Ticket payAndConfirm(String bookingId, PaymentMethod method)
+            throws BookNotFoundException, InvalidBookingException {
+        if (method == null) {
+            throw new InvalidBookingException("Please choose a payment method.");
+        }
+        Booking booking = bookingManager.findBooking(bookingId);
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingException("Only pending bookings can be paid for (current status: "
+                    + booking.getStatus() + ").");
+        }
+
+        Payment payment = new Payment("PAY-" + UUID.randomUUID(), booking.getTotalAmount());
+        boolean paid = paymentManager.processPayment(payment, method);
+        if (!paid) {
+            throw new InvalidBookingException("Payment was declined. Please check your payment details and try again.");
+        }
+
+        booking.attachPayment(payment.getPaymentId());
+        bookingManager.confirmBooking(bookingId);
+        return ticketManager.generateTicket(booking);
+    }
+
+    /**
+     * cancel a passenger's booking, frees the seat, voids the ticket and
+     * refund the payment if there was one.
+     *
+     * return true if a refund was issued, false if there was nothing to
+     *         refund or the payment method isn't refundable
+     */
+    public boolean cancelBooking(Passenger requester, String bookingId)
+            throws BookNotFoundException, InvalidBookingException {
+        if (requester == null) {
+            throw new IllegalArgumentException("Passenger cannot be null.");
+        }
+        Booking booking = requester.cancelBooking(bookingId, bookingManager);
+
+        Ticket ticket = ticketManager.findTicketByBooking(booking);
+        if (ticket != null && ticket.getStatus() == TicketStatus.VALID) {
+            ticket.cancelTicket();
+        }
+
+        if (booking.getPaymentId() != null) {
+            return paymentManager.processRefund(booking.getPaymentId());
+        }
+        return false;
+    }
+
+}

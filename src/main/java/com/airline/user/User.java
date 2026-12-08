@@ -28,6 +28,15 @@ public abstract class User {
         this.password = password;
         this.isLoggedIn = false;
     }
+    private static int nextId = 1;
+
+    public User(String name, String email, String password) {
+        this(nextId++, name, email, password);
+    }
+
+    public String getName() {
+        return name;
+    }
 
     public boolean login() {
         if (isLoggedIn) {
@@ -67,5 +76,6 @@ public abstract class User {
     public String getPassword() {
         return password;
     }
+
 
 }

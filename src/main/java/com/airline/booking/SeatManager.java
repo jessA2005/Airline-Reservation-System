@@ -1,0 +1,60 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.airline.booking;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import com.airline.flight.Flight;
+
+/**
+ *
+ * @author yasmaan
+ */
+
+
+public class SeatManager {
+
+    private final Map<String, List<Seat>> seats = new HashMap<>();
+
+    public void addSeat(Flight flight, Seat seat) {
+        if (flight == null) throw new IllegalArgumentException("Flight cannot be null.");
+        if (seat == null) throw new IllegalArgumentException("Seat cannot be null.");
+        if (findSeat(flight, seat.getSeatNumber()) != null)
+            throw new IllegalArgumentException("Seat " + seat.getSeatNumber() + " already exists on flight " + flight.getFlightId() + ".");
+        if (!seats.containsKey(flight.getFlightId())) {
+            seats.put(flight.getFlightId(), new ArrayList<>());
+        }
+        seats.get(flight.getFlightId()).add(seat);
+    }
+
+    public List<Seat> getSeats(Flight flight) {
+        if (flight == null) return new ArrayList<>();
+        List<Seat> flightSeats = seats.get(flight.getFlightId());
+        if (flightSeats == null) return new ArrayList<>();
+        return new ArrayList<>(flightSeats);
+    }
+
+    public List<Seat> getAvailableSeats(Flight flight) {
+        List<Seat> available = new ArrayList<>();
+        for (Seat seat : getSeats(flight)) {
+            if (seat.isAvailable()) available.add(seat);
+        }
+        return available;
+    }
+
+    public Seat findSeat(Flight flight, String seatNumber) {
+        if (seatNumber == null) return null;
+        for (Seat seat : getSeats(flight)) {
+            if (seat.getSeatNumber().equalsIgnoreCase(seatNumber)) return seat;
+        }
+        return null;
+    }
+
+    // true only if this exact Seat object was registered for this flight
+    public boolean belongsTo(Flight flight, Seat seat) {
+        return seat != null && findSeat(flight, seat.getSeatNumber()) == seat;
+    }
+}

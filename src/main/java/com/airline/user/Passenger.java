@@ -2,6 +2,9 @@ package com.airline.user;
 
 import com.airline.booking.Booking;
 import com.airline.booking.BookingManager;
+import com.airline.booking.exception.BookNotFoundException;
+import com.airline.booking.exception.InvalidBookingException;
+import java.util.List;
 
 public abstract class Passenger extends User {
 
@@ -9,14 +12,13 @@ public abstract class Passenger extends User {
     protected String phoneNumber;
 
     public Passenger(
-            int userId,
             String name,
             String email,
             String password,
             String passportNumber,
             String phoneNumber) {
 
-        super(userId, name, email, password);
+        super(name, email, password);
 
         if (passportNumber == null || passportNumber.isEmpty()) {
             throw new IllegalArgumentException("Invalid Passport number.");
@@ -29,21 +31,28 @@ public abstract class Passenger extends User {
         this.phoneNumber = phoneNumber;
     }
 
-    public void viewBookings(BookingManager manager) {
+//    public void viewBookings(BookingManager manager) {
+//        if (manager == null) {
+//            throw new IllegalArgumentException("BookingManager cannot be null.");
+//        }
+//
+//        try {
+//            manager.displayPassengerBookings(this);
+//        } catch (Exception e) {
+//            System.out.println("Error viewing bookings: " + e.getMessage());
+//        }
+//    }
+    
+    public List<Booking> getBookings(BookingManager manager) {
         if (manager == null) {
             throw new IllegalArgumentException("BookingManager cannot be null.");
         }
-
-        try {
-            manager.displayPassengerBookings(this);
-        } catch (Exception e) {
-            System.out.println("Error viewing bookings: " + e.getMessage());
-        }
+        return manager.getBookingsForPassenger(this);
     }
 
-    public void cancelBooking(
+public Booking cancelBooking(
             String bookingId,
-            BookingManager manager) {
+            BookingManager manager) throws BookNotFoundException, InvalidBookingException {
 
         if (bookingId == null || bookingId.isEmpty()) {
             throw new IllegalArgumentException("Invalid booking ID.");
@@ -52,38 +61,16 @@ public abstract class Passenger extends User {
             throw new IllegalArgumentException("BookingManager cannot be null.");
         }
 
-        try {
-            Booking booking = manager.findBooking(bookingId);
+        Booking booking = manager.findBooking(bookingId);
 
-            if (booking == null) {
-                System.out.println("Booking not found.");
-                return;
-            }
-
-            if (booking.getPassenger() == null || booking.getPassenger().getPassportNumber() == null) {
-                System.out.println("Booking passenger details are missing.");
-                return;
-            }
-
-            if (!booking.getPassenger().getPassportNumber()
-                    .equals(this.passportNumber)) {
-                System.out.println("You cannot cancel this booking.");
-                return;
-            }
-
-            boolean cancelled = manager.cancelBooking(bookingId);
-
-            if (cancelled) {
-                System.out.println("Booking cancelled successfully.");
-            } else {
-                System.out.println("Booking could not be cancelled.");
-            }
-        } catch (Exception e) {
-            System.out.println("Error cancelling booking: " + e.getMessage());
+        if (!booking.isOwnedBy(this)) {
+            throw new InvalidBookingException("You cannot cancel this booking.");
         }
+
+        return manager.cancelBooking(bookingId);
     }
 
-    public abstract void displayInfo();
+    public abstract String displayInfo();
 
     public String getPassportNumber() {
         return passportNumber;

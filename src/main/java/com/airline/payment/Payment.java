@@ -49,7 +49,6 @@ public class Payment {
         }
         catch(IllegalArgumentException e){
                 this.status=PaymentStatus.FAILED;
-                System.out.println("payment failed: "+ e.getMessage());
                 return false;
         }
         
@@ -57,15 +56,16 @@ public class Payment {
     public void cancelPayment(){
         if(this.status==PaymentStatus.PENDING){
             this.status=PaymentStatus.FAILED;
-            System.out.println("[Payment] Payment " + paymentId + " has been cancelled successfully.");
         }
             else if(this.status==PaymentStatus.SUCCESSFUL){
             throw new IllegalStateException("Cannot cancel completed payment (" + paymentId + "). Please initiate a refund instead.");
         }
-        else System.out.println("Payment " + paymentId + " cannot be cancelled because it is already " + status + ".");
+        else throw new IllegalStateException("Payment " + paymentId + " cannot be cancelled because it is already " + status + ".");
         
 
     }
+    /** Legacy text presentation; remove after callers render payment fields in the UI. */
+    @Deprecated
     public String displayInfo(){
         String name;
         if(this.paymentMethod!=null){
