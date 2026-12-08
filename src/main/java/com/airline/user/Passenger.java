@@ -12,14 +12,13 @@ public abstract class Passenger extends User {
     protected String phoneNumber;
 
     public Passenger(
-            int userId,
             String name,
             String email,
             String password,
             String passportNumber,
             String phoneNumber) {
 
-        super(userId, name, email, password);
+        super(name, email, password);
 
         if (passportNumber == null || passportNumber.isEmpty()) {
             throw new IllegalArgumentException("Invalid Passport number.");
@@ -32,18 +31,18 @@ public abstract class Passenger extends User {
         this.phoneNumber = phoneNumber;
     }
 
-    public void viewBookings(BookingManager manager) {
-        if (manager == null) {
-            throw new IllegalArgumentException("BookingManager cannot be null.");
-        }
-
-        try {
-            manager.displayPassengerBookings(this);
-        } catch (Exception e) {
-            System.out.println("Error viewing bookings: " + e.getMessage());
-        }
-    }
-
+//    public void viewBookings(BookingManager manager) {
+//        if (manager == null) {
+//            throw new IllegalArgumentException("BookingManager cannot be null.");
+//        }
+//
+//        try {
+//            manager.displayPassengerBookings(this);
+//        } catch (Exception e) {
+//            System.out.println("Error viewing bookings: " + e.getMessage());
+//        }
+//    }
+    
     public List<Booking> getBookings(BookingManager manager) {
         if (manager == null) {
             throw new IllegalArgumentException("BookingManager cannot be null.");
@@ -51,11 +50,8 @@ public abstract class Passenger extends User {
         return manager.getBookingsForPassenger(this);
     }
 
-    /**
-     * Cancels one of this passenger's own bookings.
-     * Throws instead of printing so the UI can show the reason in a dialog.
-     */
-    public Booking cancelBooking(
+public Booking cancelBooking(
+
             String bookingId,
             BookingManager manager) throws BookNotFoundException, InvalidBookingException {
 
@@ -75,7 +71,7 @@ public abstract class Passenger extends User {
         return manager.cancelBooking(bookingId);
     }
 
-    public abstract void displayInfo();
+    public abstract String displayInfo();
 
     public String getPassportNumber() {
         return passportNumber;

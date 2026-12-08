@@ -1,44 +1,47 @@
 package com.airline.user;
 
+import java.nio.charset.StandardCharsets;
+import org.mindrot.jbcrypt.BCrypt;
+
 public abstract class User {
 
+    private static final int HASH_COST = 12;
+    private static final int MAX_PASS_BYTES = 72;
+
     protected int userId;
+    private static int usercount = 1;
     protected String name;
     protected String email;
-    protected String password;
+    private final String passwordHash;
     protected boolean isLoggedIn;
 
-    public User(int userId, String name, String email, String password) {
-        if (userId <= 0) {
-            throw new IllegalArgumentException("User ID must be positive.");
+    public User(String name, String email, String password) {
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be empty.");
         }
-        if (name == null || name.isEmpty()) {
-            throw new IllegalArgumentException("Name cannot be null or empty.");
-        }
-        if (email == null || email.isEmpty() || !email.contains("@") || email.contains(" ")) {
+        if (email == null || email.trim().isEmpty() || !email.contains("@") || email.contains(" ")) {
             throw new IllegalArgumentException("Invalid email format.");
         }
-        if (password == null || password.isEmpty()) {
-            throw new IllegalArgumentException("Password cannot be null or empty.");
+        if (password == null || password.trim().isEmpty()) {
+            throw new IllegalArgumentException("Password cannot be empty.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASS_BYTES) {
+            throw new IllegalArgumentException("Password cannot exceed 72 UTF-8 bytes when using BCrypt.");
         }
 
-        this.userId = userId;
+        this.userId = usercount++;
         this.name = name;
-        this.email = email;
-        this.password = password;
+        this.email = email.trim();
+        this.passwordHash = BCrypt.hashpw(password, BCrypt.gensalt(HASH_COST));
         this.isLoggedIn = false;
     }
 
-    public boolean login() {
+    public void login() {
         if (isLoggedIn) {
-            System.out.println(name + " is already logged in.");
-            return true;
+            throw new IllegalStateException(name + " is already logged in.");
         }
-
         isLoggedIn = true;
-        System.out.println(name + " has successfully Logged in.");
-
-        return true;
     }
 
     public void logout() {
@@ -47,7 +50,6 @@ public abstract class User {
         }
 
         isLoggedIn = false;
-        System.out.println(name + " has successfully Logged out.");
     }
 
     public String getProfile() {
@@ -56,20 +58,27 @@ public abstract class User {
 
     }
 
-    public int getUserId() {
-        return userId;
-    }
-
     public String getName() {
         return name;
     }
 
-    public String getemail() {
+    public int getUserId() {
+        return userId;
+    }
+
+
+
+    public String getEmail() {
         return email;
     }
 
-    public String getPassword() {
-        return password;
+    /** Used by UserManager, we check candidate password against the stored hash. */
+    boolean passwordMatches(String candidate) {
+        return candidate != null
+                && candidate.getBytes(StandardCharsets.UTF_8).length <= MAX_PASS_BYTES
+                && BCrypt.checkpw(candidate, passwordHash);
     }
-
+    public boolean isLoggedIn() {
+        return isLoggedIn;
+    }
 }

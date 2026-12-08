@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class PaymentManager {
 
-    private List<Payment> payments;
+    private final List<Payment> payments;
 
     public PaymentManager(){
         this.payments=new  ArrayList<>();
@@ -30,29 +30,20 @@ public class PaymentManager {
         Payment payment=findPayment(paymentId);
         if(payment==null) throw new IllegalArgumentException("Payment with ID "+paymentId+" is not found");
         else { 
-            try{
-                payment.cancelPayment();
-            }
-            catch(IllegalStateException e){
-                System.out.println(e.getMessage());
-
-            }
+            payment.cancelPayment();
         }
     }
     public boolean processRefund(String paymentId){
         Payment payment=findPayment(paymentId);
         if(payment==null){
-            System.out.println("[PaymentManager] Refund failed: Payment with ID " + paymentId + " not found.");
             return false;
         }
         else {
             if(payment.getPaymentStatus()!=PaymentStatus.SUCCESSFUL){
-                System.out.println("[PaymentManager] Cannot refund payment " + paymentId + " because its status is " + payment.getPaymentStatus() + ".");
                 return false;
             }
             PaymentMethod method =payment.getPaymentMethod();
             if(!(method instanceof Refundable)){
-                System.out.println("[PaymentManager] Refund failed: This payment method does not support refunds.");
                 return false;
             }
             else {
@@ -64,7 +55,6 @@ public class PaymentManager {
                         return true;
                     }
                 }catch(IllegalArgumentException e){
-                    System.out.println("Refund Failed: "+ e.getMessage());
                     return false;
                 }
 
@@ -73,6 +63,14 @@ public class PaymentManager {
         return false;
 
     }
+
+    /** Defensive snapshot for payment history screens and reports. */
+    public List<Payment> getAllPayments() {
+        return List.copyOf(payments);
+    }
+
+    /** Legacy console presentation; remove after callers use getAllPayments(). */
+    @Deprecated
     public void displayPayments(){
         if(payments.isEmpty()){
             System.out.println("[Payment Manager] No payment records found");

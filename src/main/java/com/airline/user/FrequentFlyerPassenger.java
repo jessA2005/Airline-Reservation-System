@@ -6,7 +6,6 @@ public class FrequentFlyerPassenger extends Passenger {
     private String membershipLevel;
 
     public FrequentFlyerPassenger(
-            int userId,
             String name,
             String email,
             String password,
@@ -16,7 +15,6 @@ public class FrequentFlyerPassenger extends Passenger {
             String membershipLevel) {
 
         super(
-                userId,
                 name,
                 email,
                 password,
@@ -34,34 +32,32 @@ public class FrequentFlyerPassenger extends Passenger {
         this.membershipLevel = membershipLevel;
     }
 
-    public void addPoints(int points) {
+    public String addPoints(int points) {
         if (points <= 0) {
             throw new IllegalArgumentException("Points to add must be positive.");
         }
 
         loyaltyPoints += points;
-        System.out.println("Points added successfully.\n Your balance: " + this.loyaltyPoints);
+        return "Points added successfully.\n Your balance: " + this.loyaltyPoints;
     }
 
-    public boolean redeemPoints(int points) {
+    public String redeemPoints(int points) {
         if (points <= 0) {
             throw new IllegalArgumentException("Points to redeem must be positive.");
         }
         if (this.loyaltyPoints >= points) {
             this.loyaltyPoints -= points;
-            System.out.println(points + " points redeemed.\nRemaining balance: " + this.loyaltyPoints);
-            return true;
+            return points + " points redeemed.\nRemaining balance: " + this.loyaltyPoints;
         }
-        System.out.println("Insufficient points for redemption.");
-        return false;
+        return "Insufficient points for redemption.";
     }
 
     @Override
-    public void displayInfo() {
-        System.out.println(
+    public String displayInfo() {
+        return
                 "Frequent Flyer Passenger" + this.getProfile() + "\nPassportNumber: " + passportNumber
-                        + "\nPhonenumber: " + phoneNumber + "\nMembershiplevel: " + membershipLevel
-                        + "\nPoints: " + loyaltyPoints);
+                + "\nPhonenumber: " + phoneNumber + "\nMembershiplevel: " + membershipLevel
+                + "\nPoints: " + loyaltyPoints;
     }
 
     public int getLoyaltyPoints() {
