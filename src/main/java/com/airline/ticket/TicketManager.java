@@ -70,6 +70,5 @@ public class TicketManager {
         if (ticket == null) {
             throw new IllegalArgumentException("Ticket not found");
         }
-        ticket.displayInfo();
     }
 }

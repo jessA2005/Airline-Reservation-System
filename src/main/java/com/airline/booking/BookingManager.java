@@ -116,7 +116,7 @@ public class BookingManager {
     for (Booking booking : bookings) {
         if (booking.isOwnedBy(passenger)) result.add(booking);
     }
-    return List.copyOf(result);
+    return result;
     }
     
     public List<Booking> getBookingsForFlight(Flight flight) {
@@ -125,7 +125,7 @@ public class BookingManager {
     for (Booking booking : bookings) {
         if (booking.getFlight().getFlightId().equals(flight.getFlightId())) result.add(booking);
     }
-    return List.copyOf(result);
+    return result;
     }
     
     public List<Booking> getAllBookings() {

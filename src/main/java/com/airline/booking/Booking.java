@@ -92,9 +92,9 @@ public Booking(Passenger passenger, Flight flight, Seat seat) {
     public String getPassportNumber() {
         return passenger.getPassportNumber();
     }
-    public String getPassengerName() {
-        return passenger.getName();
-    }
+    // public String getPassengerName() {
+    //     return passenger.getName();
+    // }
     //getters end
     public void attachPayment(String paymentId) {
         if (paymentId == null || paymentId.isBlank())

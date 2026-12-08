@@ -58,10 +58,6 @@ public abstract class User {
 
     }
 
-    public String getName() {
-        return name;
-    }
-
     public int getUserId() {
         return userId;
     }
