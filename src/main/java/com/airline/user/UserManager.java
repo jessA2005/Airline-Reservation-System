@@ -2,13 +2,12 @@ package com.airline.user;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class UserManager {
 
-    private final List<User> users = new ArrayList<>();
+    private List<User> users = new ArrayList<User>();
 
-    public String registerUser(User user) {
+    public void registerUser(User user) {
         if (user == null) {
             throw new IllegalArgumentException("User cannot be null.");
         }
@@ -16,34 +15,34 @@ public class UserManager {
             throw new IllegalArgumentException("User with ID " + user.getUserId() + " already exists.");
         }
         for (User u : users) {
-            if (u.getEmail().equalsIgnoreCase(user.getEmail())) {
-                throw new IllegalArgumentException("User with email " + user.getEmail() + " already exists.");
+            if (u.getemail() != null && u.getemail().equals(user.getemail())) {
+                throw new IllegalArgumentException("User with email " + user.getemail() + " already exists.");
             }
         }
 
         users.add(user);
-        return "User registered Successfully";
+        System.out.println("User registered successfully: " + user.getProfile());
     }
 
     public User authenticate(String email, String password) {
-        if (email == null || email.trim().isEmpty()) {
-            throw new IllegalArgumentException("Please enter your email.");
+        if (email == null || email.isEmpty()) {
+            throw new IllegalArgumentException("Invalid Email.");
         }
-        if (!email.contains("@") || email.contains(" ")) {
-            throw new IllegalArgumentException("Invalid Email format.");
-        }
-        if (password == null || password.trim().isEmpty()) {
-            throw new IllegalArgumentException("Please enter your password.");
+        if (password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Invalid Password.");
         }
 
-        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         for (User user : users) {
-            if (user != null && user.getEmail().toLowerCase(Locale.ROOT).equals(normalizedEmail)
-                    && user.passwordMatches(password)) {
+            if (user != null
+                    && user.getPassword() != null
+                    && user.getemail() != null
+                    && user.getPassword().equals(password)
+                    && user.getemail().equals(email)) {
                 user.login();
                 return user;
             }
         }
+        System.out.println("Authentication failed. Invalid email or password.");
         return null;
     }
 
@@ -70,30 +69,22 @@ public class UserManager {
         return false;
     }
 
- 
-    public List<User> getAllUsers() {
-        return List.copyOf(users);
-    }
-
-    @Deprecated
-    public String displayUsers() {
+    public void displayUsers() {
+        System.out.println("\n--- System Users ---");
         if (users.isEmpty()) {
-            return "No users registered in the system.";
+            System.out.println("No users registered in the system.");
+            return;
         }
 
-        StringBuilder sb = new StringBuilder();
         for (User user : users) {
             if (user == null) {
                 continue;
             }
             if (user instanceof Passenger) {
-                sb.append(((Passenger) user).displayInfo());
+                ((Passenger) user).displayInfo();
             } else {
-                sb.append("Admin: ").append(user.getProfile());
+                System.out.println("Admin - " + user.getProfile());
             }
-            sb.append("\n----------------------\n");
         }
-
-        return sb.toString();
     }
 }

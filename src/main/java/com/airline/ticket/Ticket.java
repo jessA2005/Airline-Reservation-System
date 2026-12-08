@@ -44,12 +44,10 @@ public Ticket(String ticketId, Booking booking) {
         this.status = TicketStatus.CANCELLED;
     }
 
-    /**  remove after callers render ticket fields in the UI. */
-    @Deprecated
     public void displayInfo() {
         System.out.println("ID: " + ticketId);
         System.out.println("Status: " + status);
-        System.out.println("Booking:");
+        System.out.println("Booking: ");
         booking.displayInfo();
     }
 }
