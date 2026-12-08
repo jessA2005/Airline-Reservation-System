@@ -1,6 +1,8 @@
 package com.airline.ui;
 
 import com.airline.ui.controller.LoginController;
+import com.airline.user.FrequentFlyerPassenger;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -117,15 +119,27 @@ public class LoginView extends Application {
 
         Button adminBtn = new Button("Admin");
         adminBtn.getStyleClass().add("demo-btn");
-        adminBtn.setOnAction(e -> l1.fillDemoAccount("admin@mail.com", "admin123"));
+        adminBtn.setOnAction(e -> {
+
+            // AdminOverview admin = new AdminOverview();
+            // primaryStage.setScene(admin.getScene(primaryStage));
+        });
 
         Button passengerBtn = new Button("Passenger");
         passengerBtn.getStyleClass().add("demo-btn");
-        passengerBtn.setOnAction(e -> l1.fillDemoAccount("passenger@mail.com", "pass123"));
+        passengerBtn.setOnAction(e -> {
+
+            // PassengerOverview pass = new PassengerOverview();
+            // primaryStage.setScene(pass.getScene(primaryStage));
+        });
 
         Button frequentFlyerBtn = new Button("Frequent flyer");
         frequentFlyerBtn.getStyleClass().add("demo-btn");
-        frequentFlyerBtn.setOnAction(e -> l1.fillDemoAccount("flyer@mail.com", "flyer123"));
+        frequentFlyerBtn.setOnAction(e -> {
+
+            // FrequentFlyerPassengerOverview frequent = new FrequentFlyerPassengerOverview();
+            // primaryStage.setScene(frequent.getScene(primaryStage));
+        });
 
         demoButtonsRow.getChildren().addAll(adminBtn, passengerBtn, frequentFlyerBtn);
         demoBox.getChildren().addAll(demoTitle, demoButtonsRow);
