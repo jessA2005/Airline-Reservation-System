@@ -129,7 +129,7 @@ public class LoginView extends Application {
         passengerBtn.getStyleClass().add("demo-btn");
         passengerBtn.setOnAction(e -> {
 
-            // PassengerOverview pass = new PassengerOverview();
+            // PassengerView pass = new PassengerView();
             // primaryStage.setScene(pass.getScene(primaryStage));
         });
 

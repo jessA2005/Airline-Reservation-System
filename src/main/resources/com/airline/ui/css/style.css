@@ -356,3 +356,115 @@
     -fx-background-color: #1d63dc;
     -fx-text-fill: #ffffff;
 }
+.profile-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
+    -fx-padding: 28px 32px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 12, 0, 0, 4);
+}
+
+.avatar-circle {
+    -fx-background-color: #1d63dc;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-min-width: 52px;
+    -fx-min-height: 52px;
+    -fx-max-width: 52px;
+    -fx-max-height: 52px;
+    -fx-background-radius: 50%;
+    -fx-alignment: center;
+}
+
+.profile-name {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.profile-email {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+.profile-badge {
+    -fx-background-color: #e0edff;
+    -fx-text-fill: #1d63dc;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 4px 12px;
+}
+
+.profile-divider {
+    -fx-background-color: #e2e8f0;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+
+.detail-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+}
+
+.detail-value {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.membership-note {
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+}
+.stat-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12px;
+    -fx-padding: 18px 22px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 3);
+}
+
+.stat-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.stat-value {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.badge-confirmed {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #15803d;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 4px 12px;
+}
+
+.badge-cancelled {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #b91c1c;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 4px 12px;
+}
+
+.btn-cancel-booking {
+    -fx-background-color: #fef2f2;
+    -fx-text-fill: #dc2626;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-padding: 8px 14px;
+    -fx-cursor: hand;
+}
+
+.btn-cancel-booking:hover {
+    -fx-background-color: #dc2626;
+    -fx-text-fill: #ffffff;
+}

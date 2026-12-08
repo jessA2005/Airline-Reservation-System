@@ -44,6 +44,8 @@ public class PassengerView extends Application {
         btnSignout.setMaxWidth(Double.MAX_VALUE);
 
         SearchFlightsView searchFlightsView = new SearchFlightsView();
+        ProfileView profileView = new ProfileView();
+        MyBookingsView myBookingsView = new MyBookingsView();
 
         layout.setLeft(sidePanel);
         layout.setCenter(searchFlightsView.getView());
@@ -66,7 +68,7 @@ public class PassengerView extends Application {
             btnBookings.getStyleClass().remove("active");
             btnProfile.getStyleClass().remove("active");
             btnBookings.getStyleClass().add("active");
-            // Later: layout.setCenter(bookingsView);
+            layout.setCenter(myBookingsView.getView());
         });
 
         btnProfile.setOnAction(e -> {
@@ -74,7 +76,7 @@ public class PassengerView extends Application {
             btnBookings.getStyleClass().remove("active");
             btnProfile.getStyleClass().remove("active");
             btnProfile.getStyleClass().add("active");
-            // Later: layout.setCenter(profileView);
+            layout.setCenter(profileView.getView());
         });
 
         Region spacer = new Region();
