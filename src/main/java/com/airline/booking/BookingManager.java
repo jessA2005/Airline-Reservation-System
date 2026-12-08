@@ -56,9 +56,6 @@ public class BookingManager {
         if (!seatManager.belongsTo(flight, seat))
             throw new InvalidBookingException("Seat " + seat.getSeatNumber() + " does not belong to flight " + flight.getFlightId() + ".");
         
-        if (hasActiveBooking(passenger, flight))
-            throw new InvalidBookingException("You already have an active booking on flight " + flight.getFlightId() + ".");
-        
         if (!seat.reserve())
             throw new SeatUnavailableException("Seat " + seat.getSeatNumber() + " is not available.");
         
