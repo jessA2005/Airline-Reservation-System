@@ -2,18 +2,14 @@ package com.airline.ui;
 
 import com.airline.ui.controller.LoginController;
 import com.airline.user.FrequentFlyerPassenger;
+import com.airline.ui.passenger.PassengerView;
 
 import javafx.application.Application;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import javafx.geometry.*;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.*;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 public class LoginView extends Application {
@@ -129,8 +125,8 @@ public class LoginView extends Application {
         passengerBtn.getStyleClass().add("demo-btn");
         passengerBtn.setOnAction(e -> {
 
-            // PassengerView pass = new PassengerView();
-            // primaryStage.setScene(pass.getScene(primaryStage));
+            PassengerView pass = new PassengerView();
+            primaryStage.setScene(pass.getScene(primaryStage));
         });
 
         Button frequentFlyerBtn = new Button("Frequent flyer");

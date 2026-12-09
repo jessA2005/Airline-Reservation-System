@@ -2,22 +2,14 @@ package com.airline.ui.passenger;
 
 import com.airline.ui.LoginView;
 
-import javafx.application.Application;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
-public class PassengerView extends Application {
+public class PassengerView {
 
-    @Override
-    public void start(Stage primarystage) {
+    public Scene getScene(Stage primarystage) {
 
         BorderPane layout = new BorderPane();
 
@@ -87,13 +79,6 @@ public class PassengerView extends Application {
         Scene passengerScene = new Scene(layout, 1200, 700);
         passengerScene.getStylesheets().add(getClass().getResource("../css/style.css").toExternalForm());
 
-        primarystage.setScene(passengerScene);
-        primarystage.setMinWidth(1050);
-        primarystage.setMinHeight(640);
-        primarystage.show();
-    }
-
-    public static void main(String[] args) {
-        launch(args);
+        return passengerScene;
     }
 }
