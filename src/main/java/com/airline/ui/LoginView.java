@@ -1,7 +1,6 @@
 package com.airline.ui;
 
 import com.airline.ui.controller.LoginController;
-import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -14,16 +13,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class LoginView extends Application {
-
-    @Override
-    public void start(Stage primaryStage) {
-        primaryStage.setTitle("Airline");
-        primaryStage.setScene(getScene(primaryStage));
-        primaryStage.setMinWidth(880);
-        primaryStage.setMinHeight(600);
-        primaryStage.show();
-    }
+public class LoginView {
 
     public Scene getScene(Stage primaryStage) {
         StackPane mainlayout = new StackPane();
@@ -100,7 +90,7 @@ public class LoginView extends Application {
         Button createAccountBtn = new Button("Start flying.");
         createAccountBtn.getStyleClass().add("create-account-btn");
         createAccountBtn.setOnAction(e -> {
-            SignUpView signUpView = new SignUpView();
+            SignupView signUpView = new SignupView();
             primaryStage.setScene(signUpView.getScene(primaryStage));
         });
 
@@ -117,15 +107,16 @@ public class LoginView extends Application {
 
         Button adminBtn = new Button("Admin");
         adminBtn.getStyleClass().add("demo-btn");
-        adminBtn.setOnAction(e -> l1.fillDemoAccount("admin@mail.com", "admin123"));
+        // Keep these demo credentials in sync with the users seeded by Main.
+        adminBtn.setOnAction(e -> l1.fillDemoAccount("admin@mail.com", "admin123456789"));
 
         Button passengerBtn = new Button("Passenger");
         passengerBtn.getStyleClass().add("demo-btn");
-        passengerBtn.setOnAction(e -> l1.fillDemoAccount("passenger@mail.com", "pass123"));
+        passengerBtn.setOnAction(e -> l1.fillDemoAccount("passenger@mail.com", "pass123456789"));
 
         Button frequentFlyerBtn = new Button("Frequent flyer");
         frequentFlyerBtn.getStyleClass().add("demo-btn");
-        frequentFlyerBtn.setOnAction(e -> l1.fillDemoAccount("flyer@mail.com", "flyer123"));
+        frequentFlyerBtn.setOnAction(e -> l1.fillDemoAccount("flyer@mail.com", "flyer123456789"));
 
         demoButtonsRow.getChildren().addAll(adminBtn, passengerBtn, frequentFlyerBtn);
         demoBox.getChildren().addAll(demoTitle, demoButtonsRow);
@@ -141,9 +132,5 @@ public class LoginView extends Application {
         loginscene.getStylesheets().add(getClass().getResource("css/style.css").toExternalForm());
 
         return loginscene;
-    }
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }

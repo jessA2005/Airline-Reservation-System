@@ -1,5 +1,6 @@
 package com.airline.ui;
 
+import com.airline.ui.controller.SignupController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -9,7 +10,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
-public class SignUpView {
+public class SignupView {
 
     public Scene getScene(Stage primaryStage) {
         StackPane mainlayout = new StackPane();
@@ -141,6 +142,18 @@ public class SignUpView {
         createAccountBtn.getStyleClass().add("signin-button");
         createAccountBtn.setMaxWidth(Double.MAX_VALUE);
         VBox.setMargin(createAccountBtn, new Insets(0, 0, 10, 0));
+
+        // Keep form validation and UserManager registration out of the view layout code.
+        SignupController signupController = new SignupController(
+                primaryStage,
+                fullNameField,
+                emailField,
+                passwordField,
+                confirmPasswordField,
+                passportField,
+                phoneField,
+                frequentFlyerBtn);
+        createAccountBtn.setOnAction(e -> signupController.onCreateAccountClicked());
 
 
         HBox signinRow = new HBox(5);

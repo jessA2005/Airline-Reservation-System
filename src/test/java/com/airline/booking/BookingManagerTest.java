@@ -128,7 +128,7 @@ class BookingManagerTest {
     @Test
     void ownershipUsesPassengerPassport() {
         Passenger samePassport = new StandardPassenger(
-                "Different account", "third@example.com", "secret", passenger.getPassportNumber(), "555");
+                "Different account", "third@example.com", "secret", passenger.getPassportNumber(), "+201001234567");
         Booking booking = new Booking(passenger, flight, seat);
 
         assertTrue(booking.isOwnedBy(samePassport));
@@ -136,7 +136,9 @@ class BookingManagerTest {
     }
 
     private static Passenger passenger(String email) {
-        return new StandardPassenger("Passenger", email, "secret", "P-" + email, "555-0100");
+        String passport = ("P" + email.replaceAll("[^A-Za-z0-9]", ""));
+        passport = passport.substring(0, Math.min(20, passport.length()));
+        return new StandardPassenger("Passenger", email, "secret", passport, "+20 100 123 4567");
     }
 
     private static DomesticFlight flight(String id) {

@@ -52,6 +52,8 @@ class UserPasswordTest {
     void rejectsBlankPasswordsAtRegistration() {
         assertThrows(IllegalArgumentException.class, () -> passenger(""));
         assertThrows(IllegalArgumentException.class, () -> passenger("   "));
+        assertThrows(IllegalArgumentException.class, () -> passenger("12345"));
+        assertDoesNotThrow(() -> passenger("123456"));
     }
 
     private static String storedHash(User user) throws ReflectiveOperationException {
@@ -62,6 +64,6 @@ class UserPasswordTest {
 
     private static User passenger(String password) {
         return new StandardPassenger(
-                "Test User", "password-test@example.com", password, "P-TEST", "555-0100");
+                "Test User", "password-test@example.com", password, "P1234567", "+20 100 123 4567");
     }
 }

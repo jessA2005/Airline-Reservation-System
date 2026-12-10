@@ -8,6 +8,15 @@ import java.util.List;
 
 public abstract class Passenger extends User {
 
+    // Keep the accepted passport format broad across countries, while rejecting
+    // obviously incomplete values such as "123".
+    private static final int MIN_PASSPORT_LENGTH = 6;
+    private static final int MAX_PASSPORT_LENGTH = 20;
+    private static final String PASSPORT_PATTERN = "[A-Za-z0-9]+";
+    // E.164 allows at most 15 digits. Spaces, parentheses, dots and hyphens are
+    // accepted for readability, then removed before validating the digit count.
+    private static final String PHONE_DIGITS_PATTERN = "\\+?[0-9]{7,15}";
+
     protected String passportNumber;
     protected String phoneNumber;
 
@@ -20,28 +29,25 @@ public abstract class Passenger extends User {
 
         super(name, email, password);
 
-        if (passportNumber == null || passportNumber.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Passport number.");
-        }
-        if (phoneNumber == null || phoneNumber.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Phone number.");
+        String normalizedPassport = passportNumber == null ? "" : passportNumber.trim();
+        if (normalizedPassport.length() < MIN_PASSPORT_LENGTH
+                || normalizedPassport.length() > MAX_PASSPORT_LENGTH
+                || !normalizedPassport.matches(PASSPORT_PATTERN)) {
+            throw new IllegalArgumentException(
+                    "Passport number must be 6–20 letters or digits.");
         }
 
-        this.passportNumber = passportNumber;
-        this.phoneNumber = phoneNumber;
+        String normalizedPhone = phoneNumber == null ? "" : phoneNumber.trim();
+        String compactPhone = normalizedPhone.replaceAll("[\\s().-]", "");
+        if (!compactPhone.matches(PHONE_DIGITS_PATTERN)) {
+            throw new IllegalArgumentException(
+                    "Phone number must contain 7–15 digits and may start with +.");
+        }
+
+        this.passportNumber = normalizedPassport;
+        this.phoneNumber = normalizedPhone;
     }
 
-//    public void viewBookings(BookingManager manager) {
-//        if (manager == null) {
-//            throw new IllegalArgumentException("BookingManager cannot be null.");
-//        }
-//
-//        try {
-//            manager.displayPassengerBookings(this);
-//        } catch (Exception e) {
-//            System.out.println("Error viewing bookings: " + e.getMessage());
-//        }
-//    }
     
     public List<Booking> getBookings(BookingManager manager) {
         if (manager == null) {

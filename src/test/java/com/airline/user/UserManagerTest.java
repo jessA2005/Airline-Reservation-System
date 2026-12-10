@@ -107,7 +107,7 @@ class UserManagerTest {
 
     @Test
     void frequentFlyerPointsAndAddRedeemAndRejectInvalidAmounts() {
-        FrequentFlyerPassenger passenger = new FrequentFlyerPassenger("Flyer", "flyer@example.com", "secret", "P123", "555", 20, "Gold");
+        FrequentFlyerPassenger passenger = new FrequentFlyerPassenger("Flyer", "flyer@example.com", "secret", "P1234567", "+201001234567", 20, "Gold");
 
         passenger.addPoints(5);
         assertEquals(25, passenger.getLoyaltyPoints());
@@ -120,6 +120,8 @@ class UserManagerTest {
     }
 
     private static Passenger passenger(String email) {
-        return new StandardPassenger("Passenger", email, "secret", "P-" + email, "555-0100");
+        String passport = ("P" + email.replaceAll("[^A-Za-z0-9]", ""));
+        passport = passport.substring(0, Math.min(20, passport.length()));
+        return new StandardPassenger("Passenger", email, "secret", passport, "+20 100 123 4567");
     }
 }

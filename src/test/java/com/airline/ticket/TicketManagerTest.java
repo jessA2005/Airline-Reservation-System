@@ -21,7 +21,7 @@ class TicketManagerTest {
     @BeforeEach
     void setUp() throws Exception {
         ticketManager = new TicketManager();
-        Passenger passenger = new StandardPassenger("Passenger", "p@example.com", "secret", "P1", "555");
+        Passenger passenger = new StandardPassenger("Passenger", "p@example.com", "secret", "P1234567", "+201001234567");
         DomesticFlight flight = new DomesticFlight("F1", 100, new Airport("CAI", "Cairo", "Cairo", "Egypt"),new Airport("LXR", "Luxor", "Luxor", "Egypt"), 10);
         SeatManager seatManager = new SeatManager();
         Seat seat = new Seat("1A", SeatClass.ECONOMY);

@@ -6,6 +6,7 @@ import org.mindrot.jbcrypt.BCrypt;
 public abstract class User {
 
     private static final int HASH_COST = 12;
+    private static final int MIN_PASS_LENGTH = 6;
     private static final int MAX_PASS_BYTES = 72;
 
     protected int userId;
@@ -25,6 +26,9 @@ public abstract class User {
         }
         if (password == null || password.trim().isEmpty()) {
             throw new IllegalArgumentException("Password cannot be empty.");
+        }
+        if (password.length() < MIN_PASS_LENGTH) {
+            throw new IllegalArgumentException("Password must contain at least 6 characters.");
         }
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASS_BYTES) {
             throw new IllegalArgumentException("Password cannot exceed 72 UTF-8 bytes when using BCrypt.");
