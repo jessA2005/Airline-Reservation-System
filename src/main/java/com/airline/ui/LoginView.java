@@ -3,14 +3,11 @@ package com.airline.ui;
 import com.airline.ui.controller.LoginController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.*;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 public class LoginView {
@@ -117,6 +114,8 @@ public class LoginView {
         Button frequentFlyerBtn = new Button("Frequent flyer");
         frequentFlyerBtn.getStyleClass().add("demo-btn");
         frequentFlyerBtn.setOnAction(e -> l1.fillDemoAccount("flyer@mail.com", "flyer123456789"));
+
+        
 
         demoButtonsRow.getChildren().addAll(adminBtn, passengerBtn, frequentFlyerBtn);
         demoBox.getChildren().addAll(demoTitle, demoButtonsRow);
