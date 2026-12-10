@@ -1,6 +1,7 @@
 package com.airline.ui.passenger;
 
 import com.airline.ui.LoginView;
+import com.airline.user.Passenger;
 
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -8,6 +9,15 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 public class PassengerView {
+
+    private final Passenger passenger;
+
+    public PassengerView(Passenger passenger) {
+        if (passenger == null) {
+            throw new IllegalArgumentException("Passenger is required.");
+        }
+        this.passenger = passenger;
+    }
 
     public Scene getScene(Stage primarystage) {
 
@@ -35,14 +45,17 @@ public class PassengerView {
         btnSignout.getStyleClass().add("signout-button");
         btnSignout.setMaxWidth(Double.MAX_VALUE);
 
-        SearchFlightsView searchFlightsView = new SearchFlightsView();
-        ProfileView profileView = new ProfileView();
-        MyBookingsView myBookingsView = new MyBookingsView();
+        SearchFlightsView searchFlightsView = new SearchFlightsView(passenger, () -> btnBookings.fire());
+        ProfileView profileView = new ProfileView(passenger);
+        MyBookingsView myBookingsView = new MyBookingsView(passenger, () -> btnSearch.fire());
 
         layout.setLeft(sidePanel);
         layout.setCenter(searchFlightsView.getView());
 
         btnSignout.setOnAction(e -> {
+            if (passenger.isLoggedIn()) {
+                passenger.logout();
+            }
             LoginView loginView = new LoginView();
             primarystage.setScene(loginView.getScene(primarystage));
         });

@@ -48,4 +48,9 @@ public class Seat {
                 "\nClass: " + seatClass +
                 "\nAvailable: " + available;
     }
+
+    @Override
+    public String toString() {
+        return seatNumber + " (" + seatClass + ")";
+    }
 }

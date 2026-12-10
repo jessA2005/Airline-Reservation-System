@@ -73,7 +73,7 @@ public class LoginView {
         signinButton.setMaxWidth(Double.MAX_VALUE);
         VBox.setMargin(signinButton, new Insets(18, 0, 14, 0));
 
-        LoginController l1 = new LoginController(emailField, passwordField);
+        LoginController l1 = new LoginController(primaryStage, emailField, passwordField);
         signinButton.setOnAction(e -> l1.onLoginBtnClicked());
         passwordField.setOnAction(e -> l1.onLoginBtnClicked());
 

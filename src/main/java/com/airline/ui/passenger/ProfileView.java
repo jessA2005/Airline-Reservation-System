@@ -1,11 +1,22 @@
 package com.airline.ui.passenger;
 
+import com.airline.user.FrequentFlyerPassenger;
+import com.airline.user.Passenger;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.layout.*;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 public class ProfileView {
+    private final Passenger passenger;
+
+    public ProfileView(Passenger passenger) {
+        this.passenger = passenger;
+    }
 
     public VBox getView() {
         VBox contentPanel = new VBox(20);
@@ -15,89 +26,84 @@ public class ProfileView {
         VBox headerBox = new VBox(4);
         Label titleLabel = new Label("Profile");
         titleLabel.getStyleClass().add("hello-title");
-
         Label subtitleLabel = new Label("Your account details.");
         subtitleLabel.getStyleClass().add("page-subtitle");
-
         headerBox.getChildren().addAll(titleLabel, subtitleLabel);
 
+        String accountType = passenger instanceof FrequentFlyerPassenger
+                ? "Frequent Flyer Passenger" : "Standard Passenger";
         VBox profileCard = new VBox(22);
         profileCard.getStyleClass().add("profile-card");
         profileCard.setMaxWidth(760);
 
         HBox topRow = new HBox(16);
         topRow.setAlignment(Pos.CENTER_LEFT);
-
-        Label avatar = new Label("SA");
+        Label avatar = new Label(initials(passenger.getName()));
         avatar.getStyleClass().add("avatar-circle");
-
         VBox nameEmailBox = new VBox(4);
-
         HBox nameBadgeRow = new HBox(10);
         nameBadgeRow.setAlignment(Pos.CENTER_LEFT);
-
-        Label nameLabel = new Label("Sara Ahmed");
+        Label nameLabel = new Label(passenger.getName());
         nameLabel.getStyleClass().add("profile-name");
-
-        Label badgeLabel = new Label("Standard Passenger");
+        Label badgeLabel = new Label(accountType);
         badgeLabel.getStyleClass().add("profile-badge");
-
         nameBadgeRow.getChildren().addAll(nameLabel, badgeLabel);
-
-        Label emailLabel = new Label("sara@example.com");
+        Label emailLabel = new Label(passenger.getEmail());
         emailLabel.getStyleClass().add("profile-email");
-
         nameEmailBox.getChildren().addAll(nameBadgeRow, emailLabel);
         topRow.getChildren().addAll(avatar, nameEmailBox);
 
         Region divider1 = new Region();
         divider1.getStyleClass().add("profile-divider");
-
         GridPane detailsGrid = new GridPane();
         detailsGrid.setHgap(24);
         detailsGrid.setVgap(18);
-
         ColumnConstraints col1 = new ColumnConstraints();
         col1.setPercentWidth(50);
         ColumnConstraints col2 = new ColumnConstraints();
         col2.setPercentWidth(50);
         detailsGrid.getColumnConstraints().addAll(col1, col2);
-
-        detailsGrid.add(createDetailItem("Full Name", "Sara Ahmed"), 0, 0);
-        detailsGrid.add(createDetailItem("Email", "sara@example.com"), 1, 0);
-        detailsGrid.add(createDetailItem("Passport", "A12345678"), 0, 1);
-        detailsGrid.add(createDetailItem("Phone", "+20 100 123 4567"), 1, 1);
-        detailsGrid.add(createDetailItem("Account Type", "Standard Passenger"), 0, 2);
-        detailsGrid.add(createDetailItem("Customer ID", "#2"), 1, 2);
+        detailsGrid.add(createDetailItem("Full Name", passenger.getName()), 0, 0);
+        detailsGrid.add(createDetailItem("Email", passenger.getEmail()), 1, 0);
+        detailsGrid.add(createDetailItem("Passport", passenger.getPassportNumber()), 0, 1);
+        detailsGrid.add(createDetailItem("Phone", passenger.getPhoneNumber()), 1, 1);
+        detailsGrid.add(createDetailItem("Account Type", accountType), 0, 2);
+        detailsGrid.add(createDetailItem("Customer ID", "#" + passenger.getUserId()), 1, 2);
 
         Region divider2 = new Region();
         divider2.getStyleClass().add("profile-divider");
-
         VBox noteBox = new VBox(6);
-        Label noteTitle = new Label("Membership note");
+        Label noteTitle = new Label(passenger instanceof FrequentFlyerPassenger ? "Frequent flyer membership" : "Membership note");
         noteTitle.getStyleClass().add("detail-label");
-
-        Label noteText = new Label("Standard passengers pay regular fares. Frequent flyer status can be unlocked with travel history.");
+        String note = passenger instanceof FrequentFlyerPassenger flyer
+                ? flyer.getMembershipLevel() + " member · " + flyer.getLoyaltyPoints() + " loyalty points"
+                : "Standard passengers pay regular fares. Loyalty membership details are not enabled for this account.";
+        Label noteText = new Label(note);
         noteText.getStyleClass().add("membership-note");
         noteText.setWrapText(true);
-
         noteBox.getChildren().addAll(noteTitle, noteText);
 
         profileCard.getChildren().addAll(topRow, divider1, detailsGrid, divider2, noteBox);
         contentPanel.getChildren().addAll(headerBox, profileCard);
-
         return contentPanel;
+    }
+
+    private String initials(String name) {
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        }
+        return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1))
+                .toUpperCase(java.util.Locale.ROOT);
     }
 
     private VBox createDetailItem(String labelText, String valueText) {
         VBox box = new VBox(4);
-        Label lbl = new Label(labelText);
-        lbl.getStyleClass().add("detail-label");
-
-        Label val = new Label(valueText);
-        val.getStyleClass().add("detail-value");
-
-        box.getChildren().addAll(lbl, val);
+        Label label = new Label(labelText);
+        label.getStyleClass().add("detail-label");
+        Label value = new Label(valueText);
+        value.getStyleClass().add("detail-value");
+        box.getChildren().addAll(label, value);
         return box;
     }
 }
