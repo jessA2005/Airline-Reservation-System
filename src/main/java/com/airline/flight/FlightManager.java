@@ -1,14 +1,26 @@
 package com.airline.flight;
 
+import com.airline.flight.filter.FlightFilter;
+import com.airline.flight.filter.RouteFlightFilter;
+import com.airline.flight.repository.FlightRepository;
+import com.airline.flight.repository.InMemoryFlightRepository;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class FlightManager {
-    private List<Flight> flights;
+    private final FlightRepository repository;
 
     public FlightManager() {
-        this.flights = new ArrayList<>();
+        this(new InMemoryFlightRepository());
+    }
+
+    public FlightManager(FlightRepository repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("FlightRepository cannot be null.");
+        }
+        this.repository = repository;
     }
 
     public void addFlight(Flight flight) {
@@ -18,68 +30,55 @@ public class FlightManager {
         if (findFlight(flight.getFlightId()) != null) {
             throw new IllegalArgumentException("Flight with ID " + flight.getFlightId() + " already exists.");
         }
-        flights.add(flight);
+        repository.save(flight);
     }
 
     public boolean removeFlight(String flightId) {
         if (flightId == null || flightId.trim().isEmpty()) {
             return false;
         }
-        for (int i = 0; i < flights.size(); i++) {
-            if (flights.get(i).getFlightId().equalsIgnoreCase(flightId)) {
-                flights.remove(i);
-                return true;
-            }
-        }
-        return false;
+        return repository.deleteById(flightId);
     }
 
     public Flight findFlight(String flightId) {
         if (flightId == null || flightId.trim().isEmpty()) {
             return null;
         }
-        for (Flight flight : flights) {
-            if (flight.getFlightId().equalsIgnoreCase(flightId)) {
-                return flight;
-            }
-        }
-        return null;
+        return repository.findById(flightId);
     }
 
-    public List<Flight> searchFlights(String from, String to) {
-        List<Flight> result = new ArrayList<>();
-        if (from == null || from.trim().isEmpty() || to == null || to.trim().isEmpty()) {
-            return result;
+    public List<Flight> searchFlights(FlightFilter filter) {
+        if (filter == null) {
+            return List.of();
         }
-        String cleanFrom = from.trim();
-        String cleanTo = to.trim();
-        for (Flight flight : flights) {
-            boolean matchesOrigin = flight.getOrigin().getAirportCode().equalsIgnoreCase(cleanFrom)
-                    || flight.getOrigin().getCity().equalsIgnoreCase(cleanFrom);
-            boolean matchesDestination = flight.getDestination().getAirportCode().equalsIgnoreCase(cleanTo)
-                    || flight.getDestination().getCity().equalsIgnoreCase(cleanTo);
-
-            if (matchesOrigin && matchesDestination) {
+        List<Flight> result = new ArrayList<>();
+        for (Flight flight : repository.findAll()) {
+            if (filter.matches(flight)) {
                 result.add(flight);
             }
         }
         return List.copyOf(result);
     }
 
+    public List<Flight> searchFlights(String from, String to) {
+        return searchFlights(new RouteFlightFilter(from, to));
+    }
+
     /** A defensive snapshot for UI tables; the manager retains ownership of its collection. */
     public List<Flight> getAllFlights() {
-        return List.copyOf(flights);
+        return repository.findAll();
     }
 
     /** Legacy console presentation; remove after all callers consume getAllFlights(). */
     @Deprecated
     public void displayFlights() {
-        if (flights.isEmpty()) {
+        List<Flight> allFlights = repository.findAll();
+        if (allFlights.isEmpty()) {
             System.out.println("No flights available.");
             return;
         }
         System.out.println("=== Flights List ===");
-        for (Flight flight : flights) {
+        for (Flight flight : allFlights) {
             flight.displayInfo();
             System.out.println();
         }
