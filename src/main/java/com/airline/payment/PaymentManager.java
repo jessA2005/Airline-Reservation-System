@@ -1,30 +1,40 @@
 package com.airline.payment;
+
+import com.airline.payment.repository.InMemoryPaymentRepository;
+import com.airline.payment.repository.PaymentRepository;
+import com.airline.payment.policy.FullRefundPolicy;
+import com.airline.payment.policy.RefundPolicy;
+
 import java.util.List;
-import java.util.ArrayList;
 
 public class PaymentManager {
-
-    private final List<Payment> payments;
+    private final RefundPolicy refundPolicy;
+    private final PaymentRepository paymentRepository;
 
     public PaymentManager(){
-        this.payments=new  ArrayList<>();
+        this(new InMemoryPaymentRepository(), new FullRefundPolicy());
+    }
+    //Dependency injection 
+    public PaymentManager(PaymentRepository repository){
+        this(repository,new FullRefundPolicy());
+
+    }
+    public PaymentManager(PaymentRepository repository, RefundPolicy refundPolicy)throws IllegalArgumentException{
+        if(refundPolicy==null || repository==null) throw new IllegalArgumentException("Repository and refund policy cannot be null.");
+        this.paymentRepository=repository;
+        this.refundPolicy=refundPolicy;
+        
     }
 
     public boolean processPayment(Payment payment, PaymentMethod method)throws IllegalArgumentException{
         if(payment==null||method==null) throw new IllegalArgumentException("Payment transaction and payment method cannot be null.");
         else if (findPayment(payment.getPaymentId())!=null) throw new IllegalArgumentException("Duplicate transaction: Payment with ID " + payment.getPaymentId() + " already exists.");
         boolean isSuccess=payment.processPayment(method);
-        payments.add(payment);
+        paymentRepository.save(payment);
         return isSuccess;
     }
     public Payment findPayment(String paymentId){
-        for(Payment p : payments){
-            if (p.getPaymentId().equals(paymentId)) {
-                return p;
-            }
-        }
-        return null;
-         
+        return paymentRepository.findById(paymentId);     
     }
     public void cancelPayment(String paymentId)throws IllegalArgumentException{
         Payment payment=findPayment(paymentId);
@@ -64,20 +74,20 @@ public class PaymentManager {
 
     }
 
-    /** Defensive snapshot for payment history screens and reports. */
+    
     public List<Payment> getAllPayments() {
-        return List.copyOf(payments);
+        return paymentRepository.findAll();
     }
 
-    /** Legacy console presentation; remove after callers use getAllPayments(). */
-    @Deprecated
+
     public void displayPayments(){
-        if(payments.isEmpty()){
+        List<Payment> allPayments=paymentRepository.findAll();
+        if(allPayments.isEmpty()){
             System.out.println("[Payment Manager] No payment records found");
 
         }
         else{
-            for(Payment p: payments){
+            for(Payment p: allPayments){
                 System.out.println(p.displayInfo());
                 System.out.println("--------------------");
             }
