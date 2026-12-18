@@ -1,7 +1,6 @@
 package com.airline.ui.controller;
 
-import com.airline.system.AirlineSystem;
-import com.airline.ui.LoginView;
+import com.airline.ui.navigation.SceneNavigator;
 import com.airline.user.FrequentFlyerPassenger;
 import com.airline.user.Passenger;
 import com.airline.user.StandardPassenger;
@@ -10,10 +9,10 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
-import javafx.stage.Stage;
 
 public final class SignupController {
-    private final Stage primaryStage;
+    private final SceneNavigator navigator;
+    private final UserManager userManager;
     private final TextField fullNameField;
     private final TextField emailField;
     private final PasswordField passwordField;
@@ -21,11 +20,10 @@ public final class SignupController {
     private final TextField passportField;
     private final TextField phoneField;
     private final ToggleButton frequentFlyerButton;
-   
-    private final UserManager userManager = AirlineSystem.getInstance().getUserManager();
 
     public SignupController(
-            Stage primaryStage,
+            SceneNavigator navigator,
+            UserManager userManager,
             TextField fullNameField,
             TextField emailField,
             PasswordField passwordField,
@@ -33,7 +31,9 @@ public final class SignupController {
             TextField passportField,
             TextField phoneField,
             ToggleButton frequentFlyerButton) {
-        this.primaryStage = primaryStage;
+
+        this.navigator = navigator;
+        this.userManager = userManager;
         this.fullNameField = fullNameField;
         this.emailField = emailField;
         this.passwordField = passwordField;
@@ -43,7 +43,6 @@ public final class SignupController {
         this.frequentFlyerButton = frequentFlyerButton;
     }
 
-    /** Validate the form, build the selected passenger subtype, and register it. */
     public void onCreateAccountClicked() {
         String name = fullNameField.getText().trim();
         String email = emailField.getText().trim();
@@ -68,20 +67,21 @@ public final class SignupController {
 
         try {
 
-            Passenger passenger = frequentFlyerButton.isSelected()
-                    ? new FrequentFlyerPassenger(name, email, password, passportNumber, phoneNumber, 0, "Bronze")
-                    : new StandardPassenger(name, email, password, passportNumber, phoneNumber);
+            Passenger passenger = frequentFlyerButton.isSelected() ?
+             new FrequentFlyerPassenger(name, email, password, passportNumber, phoneNumber, 0, "Bronze")
+            : new StandardPassenger(name, email, password, passportNumber, phoneNumber);
+
             String result = userManager.registerUser(passenger);
             printRegisteredUsers();
             showMessage(Alert.AlertType.INFORMATION, "Account created", result);
-            primaryStage.setScene(new LoginView().getScene(primaryStage));
+
+            navigator.showLogin();
+            
         } catch (IllegalArgumentException exception) {
             showMessage(Alert.AlertType.ERROR, "Could not create account", exception.getMessage());
         }
     }
 
-    // Print only profile details; passwords, passport numbers and phone numbers stay private.
-    //will be removed after thorough testing of gui.
     private void printRegisteredUsers() {
         System.out.println("\n=== Registered users ===");
         userManager.getAllUsers().forEach(user ->
