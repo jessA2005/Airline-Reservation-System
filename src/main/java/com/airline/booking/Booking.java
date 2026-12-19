@@ -6,7 +6,7 @@ package com.airline.booking;
 import com.airline.user.Passenger;
 import com.airline.flight.Flight;
 import com.airline.booking.pricing.PricingStrategy;
-import com.airline.booking.pricing.StandardPricingStrategy;
+import com.airline.booking.pricing.FrequentFlyerPricingStrategy;
 import com.airline.booking.exception.InvalidBookingException;
 import java.util.UUID;
 
@@ -34,7 +34,7 @@ public class Booking {
     private String paymentId; // set once the booking is paid for (null until then)
 
     public Booking(Passenger passenger, Flight flight, Seat seat) {
-        this(passenger, flight, seat, new StandardPricingStrategy());
+        this(passenger, flight, seat, new FrequentFlyerPricingStrategy());
     }
 
     public Booking(Passenger passenger, Flight flight, Seat seat, PricingStrategy pricingStrategy) {

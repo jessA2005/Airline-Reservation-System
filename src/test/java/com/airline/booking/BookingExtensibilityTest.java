@@ -73,6 +73,32 @@ class BookingExtensibilityTest {
     }
 
     @Test
+    void defaultBookingPricingAppliesFrequentFlyerTierDiscounts() throws Exception {
+        BookingManager manager = new BookingManager(seatManager);
+        Seat bronzeSeat = new Seat("3A", SeatClass.ECONOMY);
+        Seat platinumSeat = new Seat("3B", SeatClass.ECONOMY);
+        seatManager.addSeat(flight, bronzeSeat);
+        seatManager.addSeat(flight, platinumSeat);
+        Passenger bronze = new FrequentFlyerPassenger(
+                "Bronze Flyer", "bronze@example.com", "secret123", "C7654321",
+                "+201001234567", 0, "Bronze");
+        Passenger platinum = new FrequentFlyerPassenger(
+                "Platinum Flyer", "platinum@example.com", "secret123", "D7654321",
+                "+201001234568", 0, "Platinum");
+
+        Booking bronzeBooking = manager.createBooking(bronze, flight, bronzeSeat);
+        Booking goldBooking = manager.createBooking(frequentFlyer, flight, economySeat);
+        Booking platinumBooking = manager.createBooking(platinum, flight, platinumSeat);
+        Booking standardBooking = manager.createBooking(standardPassenger, flight, businessSeat);
+
+        assertEquals(1140.0, bronzeBooking.getTotalAmount(), 0.001);
+        assertEquals(1080.0, goldBooking.getTotalAmount(), 0.001);
+        assertEquals(1020.0, platinumBooking.getTotalAmount(), 0.001);
+        assertEquals(2100.0, standardBooking.getTotalAmount(), 0.001);
+        assertEquals(0.10, manager.getDiscountRate(frequentFlyer), 0.001);
+    }
+
+    @Test
     void injectedBookingRepositoryStoresAndQueriesBookings() throws Exception {
         BookingRepository repo = new InMemoryBookingRepository();
         BookingManager manager = new BookingManager(seatManager, repo, new StandardPricingStrategy());

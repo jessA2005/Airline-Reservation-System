@@ -6,7 +6,7 @@ package com.airline.booking;
 import java.util.ArrayList;
 import java.util.List;
 import com.airline.booking.pricing.PricingStrategy;
-import com.airline.booking.pricing.StandardPricingStrategy;
+import com.airline.booking.pricing.FrequentFlyerPricingStrategy;
 import com.airline.booking.repository.BookingRepository;
 import com.airline.booking.repository.InMemoryBookingRepository;
 import com.airline.user.Passenger;
@@ -41,7 +41,7 @@ public class BookingManager {
     }
 
     public BookingManager(SeatManager seatManager) {
-        this(seatManager, new InMemoryBookingRepository(), new StandardPricingStrategy());
+        this(seatManager, new InMemoryBookingRepository(), new FrequentFlyerPricingStrategy());
     }
 
     public BookingManager(SeatManager seatManager, BookingRepository repository, PricingStrategy pricingStrategy) {
@@ -55,6 +55,19 @@ public class BookingManager {
 
     public SeatManager getSeatManager() {
         return seatManager;
+    }
+
+    /** Calculates a displayed fare using the same strategy used by created bookings. */
+    public double calculatePrice(Flight flight, SeatClass seatClass, Passenger passenger) {
+        if (flight == null) throw new IllegalArgumentException("Flight cannot be null.");
+        if (seatClass == null) throw new IllegalArgumentException("Seat class cannot be null.");
+        if (passenger == null) throw new IllegalArgumentException("Passenger cannot be null.");
+        return pricingStrategy.calculate(flight, new Seat("PRICE-PREVIEW", seatClass), passenger);
+    }
+
+    public double getDiscountRate(Passenger passenger) {
+        if (passenger == null) throw new IllegalArgumentException("Passenger cannot be null.");
+        return pricingStrategy.getDiscountRate(passenger);
     }
 
     public Booking createBooking(Passenger passenger, Flight flight, Seat seat)

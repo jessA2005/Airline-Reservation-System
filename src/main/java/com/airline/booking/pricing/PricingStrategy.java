@@ -17,4 +17,8 @@ import com.airline.user.Passenger;
 
 public interface PricingStrategy {
     double calculate(Flight flight, Seat seat, Passenger passenger);
+
+    default double getDiscountRate(Passenger passenger) {
+        return 0.0;
+    }
 }

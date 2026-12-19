@@ -7,11 +7,9 @@ import com.airline.booking.exception.InvalidBookingException;
 import com.airline.booking.exception.SeatUnavailableException;
 import com.airline.flight.Flight;
 import com.airline.system.AirlineSystem;
-import com.airline.user.FrequentFlyerPassenger;
 import com.airline.user.Passenger;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javafx.scene.control.Alert;
 
 public class SelectSeatController {
@@ -36,21 +34,11 @@ public class SelectSeatController {
     }
 
     public double getDiscountRate() {
-        if (passenger instanceof FrequentFlyerPassenger flyer) {
-            String tier = String.valueOf(flyer.getMembershipLevel()).toUpperCase(Locale.ROOT);
-            if (tier.equals("PLATINUM")) {
-                return 0.15;
-            } else if (tier.equals("GOLD")) {
-                return 0.10;
-            } else {
-                return 0.05;
-            }
-        }
-        return 0.0;
+        return system.getBookingManager().getDiscountRate(passenger);
     }
 
     public double calculateCabinPrice(SeatClass seatClass) {
-        return flight.calculatePrice() * seatClass.getPriceMultiplier() * (1.0 - getDiscountRate());
+        return system.getBookingManager().calculatePrice(flight, seatClass, passenger);
     }
 
     public List<Seat> getAvailableSeatsForCabin(SeatClass seatClass) {
