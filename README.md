@@ -1,76 +1,94 @@
+# Airline System UML
+
 ```mermaid
-
-
-
 classDiagram
-
-    %% USER MANAGEMENT
-
     class User {
         <<abstract>>
         #int userId
         #String name
         #String email
-        #String password
-        +login() boolean
+        -String passwordHash
+        #boolean isLoggedIn
+        +login() void
         +logout() void
         +getProfile() String
+        +getName() String
+        +getEmail() String
     }
 
     class Admin {
         -String employeeId
-        +addFlight(Flight flight) void
-        +removeFlight(String flightId) void
-        +manageAirlines() void
-        +viewAllBookings() void
-        +managePassengers() void
+        +getEmployeeId() String
     }
 
     class Passenger {
         <<abstract>>
         #String passportNumber
         #String phoneNumber
-        +viewBookings() void
-        +cancelBooking() void
-        +displayInfo() void
+        +getBookings(BookingManager) List~Booking~
+        +cancelBooking(String, BookingManager) Booking
+        +displayInfo() String
     }
 
     class StandardPassenger {
-        +displayInfo() void
+        +displayInfo() String
     }
 
     class FrequentFlyerPassenger {
         -int loyaltyPoints
         -String membershipLevel
-        +addPoints(int points) void
-        +redeemPoints(int points) boolean
-        +displayInfo() void
+        +addPoints(int) String
+        +redeemPoints(int) String
+        +getLoyaltyPoints() int
+        +getMembershipLevel() String
     }
 
     class UserManager {
-        -List~User~ users
-        +register(User user) void
-        +authenticate(String email, String password) User
-        +findUser(int id) User
-        +removeUser(int id) boolean
-        +displayUsers() void
+        -UserRepository repository
+        +registerUser(User) String
+        +authenticate(String, String) User
+        +findUser(int) User
+        +removeUser(int) boolean
+        +getAllUsers() List~User~
     }
+
+    class UserRepository {
+        <<interface>>
+        +save(User) void
+        +findById(int) User
+        +findByEmail(String) User
+        +deleteById(int) boolean
+        +findAll() List~User~
+    }
+
+    class InMemoryUserRepository
 
     User <|-- Admin
     User <|-- Passenger
     Passenger <|-- StandardPassenger
     Passenger <|-- FrequentFlyerPassenger
-
-    UserManager o-- "0..*" User : manages
-    Admin "1" --> "0..*" Passenger : manages
-
-    %% AIRLINE AND FLIGHT
+    UserManager --> UserRepository : uses
+    UserRepository <|.. InMemoryUserRepository
+    UserManager o-- User : manages
 
     class Airline {
         -String airlineId
         -String name
         -String country
-        +displayInfo() void
+        +getAirlineId() String
+        +getName() String
+        +getCountry() String
+    }
+
+    class Airport {
+        -String airportCode
+        -String name
+        -String city
+        -String country
+        +getAirportCode() String
+        +getName() String
+        +getCity() String
+        +getCountry() String
     }
 
     class Flight {
@@ -79,74 +97,112 @@ classDiagram
         #double basePrice
         #Airport origin
         #Airport destination
+        -LocalDateTime departureTime
+        -LocalDateTime arrivalTime
         +calculatePrice() double
-        +displayInfo() void
-        +compareTo(Flight other) int
+        +getDepartureTime() LocalDateTime
+        +getArrivalTime() LocalDateTime
+        +compareTo(Flight) int
+    }
+
+    class Comparable {
+        <<interface>>
+        +compareTo(Flight) int
     }
 
     class DomesticFlight {
         -double domesticTax
         +calculatePrice() double
-        +displayInfo() void
     }
 
     class InternationalFlight {
         -double internationalTax
         -String visaRequirements
         +calculatePrice() double
-        +displayInfo() void
-    }
-
-    class Airport {
-        -String airportCode
-        -String name
-        -String city
-        -String country
-        +displayInfo() void
-    }
-
-    class FlightManager {
-        -List~Flight~ flights
-        +addFlight(Flight flight) void
-        +removeFlight(String flightId) boolean
-        +findFlight(String flightId) Flight
-        +searchFlights(String from, String to) List~Flight~
-        +displayFlights() void
-        +sortFlights~T~(List~T~ flights) void
+        +getInternationalTax() double
+        +getVisaRequirements() String
     }
 
     class AirlineManager {
-        -List~Airline~ airlines
-        +addAirline(Airline airline) void
-        +removeAirline(String airlineId) boolean
-        +findAirline(String airlineId) Airline
-        +displayAirlines() void
+        -AirlineRepository repository
+        +addAirline(Airline) void
+        +removeAirline(String) boolean
+        +findAirline(String) Airline
+        +getAllAirlines() List~Airline~
     }
 
-    class Comparable {
+    class FlightManager {
+        -FlightRepository repository
+        +addFlight(Flight) void
+        +removeFlight(String) boolean
+        +findFlight(String) Flight
+        +searchFlights(FlightFilter) List~Flight~
+        +searchFlights(String, String) List~Flight~
+        +getAllFlights() List~Flight~
+    }
+
+    class AirlineRepository {
         <<interface>>
-        +compareTo(Flight other) int
+        +save(Airline) void
+        +findById(String) Airline
+        +findAll() List~Airline~
+        +deleteById(String) boolean
+    }
+
+    class InMemoryAirlineRepository
+
+    class FlightRepository {
+        <<interface>>
+        +save(Flight) void
+        +findById(String) Flight
+        +findAll() List~Flight~
+        +deleteById(String) boolean
+    }
+
+    class InMemoryFlightRepository
+
+    class FlightFilter {
+        <<interface>>
+        +matches(Flight) boolean
+    }
+
+    class RouteFlightFilter {
+        -String from
+        -String to
+        +matches(Flight) boolean
     }
 
     Flight <|-- DomesticFlight
     Flight <|-- InternationalFlight
-    Flight ..|> Comparable : implements
-
-    Airline "1" o-- "0..*" Flight : operates
-    Flight --> "1" Airport : origin
-    Flight --> "1" Airport : destination
-    FlightManager o-- "0..*" Flight : manages
-    AirlineManager o-- "0..*" Airline : manages
-
-    %% SEAT AND BOOKING
+    Flight ..|> Comparable : implements Comparable~Flight~
+    Flight --> Airport : origin
+    Flight --> Airport : destination
+    AirlineManager --> AirlineRepository : uses
+    AirlineRepository <|.. InMemoryAirlineRepository
+    AirlineManager o-- Airline : manages
+    FlightManager --> FlightRepository : uses
+    FlightRepository <|.. InMemoryFlightRepository
+    FlightManager o-- Flight : manages
+    FlightManager ..> FlightFilter : filters with
+    FlightFilter <|.. RouteFlightFilter
 
     class Seat {
         -String seatNumber
         -SeatClass seatClass
-        -boolean isAvailable
+        -boolean available
         +reserve() boolean
         +release() void
-        +displayInfo() void
+        +getSeatNumber() String
+        +getSeatClass() SeatClass
+    }
+
+    class SeatManager {
+        -Map seats
+        +addSeat(Flight, Seat) void
+        +getSeats(Flight) List~Seat~
+        +getAvailableSeats(Flight) List~Seat~
+        +findSeat(Flight, String) Seat
+        +belongsTo(Flight, Seat) boolean
     }
 
     class Booking {
@@ -156,20 +212,45 @@ classDiagram
         -Passenger passenger
         -Flight flight
         -Seat seat
+        -String paymentId
         +confirmBooking() void
         +cancelBooking() void
-        +calculateTotal() double%
-        +displayInfo() void
+        +calculateTotal() double
+        +getTotalAmount() double
+        +attachPayment(String) void
     }
 
     class BookingManager {
-        -List~Booking~ bookings
-        +createBooking(Passenger p, Flight f, Seat s) Booking
-        +findBooking(String bookingId) Booking
-        +confirmBooking(String bookingId) void
-        +cancelBooking(String bookingId) void
-        +checkSeatAvailability(Flight f, Seat s) boolean
-        +calculateTotal(Booking booking) double
+        -BookingRepository repository
+        -SeatManager seatManager
+        -PricingStrategy pricingStrategy
+        +createBooking(Passenger, Flight, Seat) Booking
+        +findBooking(String) Booking
+        +confirmBooking(String) Booking
+        +cancelBooking(String) Booking
+        +getBookingsForPassenger(Passenger) List~Booking~
+        +getBookingsForFlight(Flight) List~Booking~
+        +getAllBookings() List~Booking~
+    }
+
+    class BookingRepository {
+        <<interface>>
+        +save(Booking) void
+        +findById(String) Booking
+        +findByPassenger(Passenger) List~Booking~
+        +findByFlight(Flight) List~Booking~
+        +findAll() List~Booking~
+    }
+
+    class InMemoryBookingRepository
+
+    class PricingStrategy {
+        <<interface>>
+        +calculate(Flight, Seat, Passenger) double
+    }
+
+    class StandardPricingStrategy {
+        +calculate(Flight, Seat, Passenger) double
     }
 
     class SeatClass {
@@ -186,57 +267,81 @@ classDiagram
         CANCELLED
     }
 
-    Flight "1" *-- "1..*" Seat : contains
-    Passenger "1" --> "0..*" Booking : makes
-    Booking --> "1" Flight : reserves
-    Booking --> "1" Seat : selects
-    Booking --> BookingStatus
     Seat --> SeatClass
-    BookingManager o-- "0..*" Booking : manages
-
-    %% PAYMENT
+    SeatManager o-- Seat : tracks
+    Booking --> Passenger : passenger
+    Booking --> Flight : flight
+    Booking --> Seat : seat
+    Booking --> BookingStatus
+    BookingManager --> BookingRepository : uses
+    BookingRepository <|.. InMemoryBookingRepository
+    BookingManager --> SeatManager : reserves seats
+    BookingManager --> PricingStrategy : prices bookings
+    PricingStrategy <|.. StandardPricingStrategy
+    BookingManager o-- Booking : manages
 
     class Payment {
         -String paymentId
         -double amount
         -PaymentStatus status
         -PaymentMethod paymentMethod
-        +processPayment(PaymentMethod method) boolean
+        +processPayment(PaymentMethod) boolean
         +cancelPayment() void
-        +displayInfo() void
+        +getPaymentStatus() PaymentStatus
+        +getAmount() double
     }
+
+    class PaymentManager {
+        -PaymentRepository paymentRepository
+        -RefundPolicy refundPolicy
+        +processPayment(Payment, PaymentMethod) boolean
+        +findPayment(String) Payment
+        +processRefund(String) boolean
+        +getAllPayments() List~Payment~
+    }
+
+    class PaymentRepository {
+        <<interface>>
+        +save(Payment) void
+        +findById(String) Payment
+        +findAll() List~Payment~
+    }
+
+    class InMemoryPaymentRepository
 
     class PaymentMethod {
         <<interface>>
-        +pay(double amount) boolean
+        +pay(double) boolean
     }
 
     class Refundable {
         <<interface>>
-        +refund(double amount) boolean
+        +refund(double) boolean
     }
 
     class CreditCardPayment {
         -String cardNumber
         -String cardHolderName
-        +pay(double amount) boolean
-        +refund(double amount) boolean
+        +pay(double) boolean
+        +refund(double) boolean
+        +getMaskedCardNumber() String
     }
 
     class DigitalWalletPayment {
         -String walletProvider
         -String walletAccount
-        +pay(double amount) boolean
-        +refund(double amount) boolean
+        +pay(double) boolean
+        +refund(double) boolean
+        +getMaskedWalletAccount() String
     }
 
-    class PaymentManager {
-        -List~Payment~ payments
-        +processPayment(Payment payment, PaymentMethod method) boolean
-        +findPayment(String paymentId) Payment
-        +cancelPayment(String paymentId) void
-        +processRefund(String paymentId) boolean
-        +displayPayments() void
+    class RefundPolicy {
+        <<interface>>
+        +calculateRefundAmount(Payment) double
+    }
+
+    class FullRefundPolicy {
+        +calculateRefundAmount(Payment) double
     }
 
     class PaymentStatus {
@@ -247,37 +352,45 @@ classDiagram
         REFUNDED
     }
 
+    PaymentManager --> PaymentRepository : uses
+    PaymentRepository <|.. InMemoryPaymentRepository
+    PaymentManager --> RefundPolicy : uses
+    RefundPolicy <|.. FullRefundPolicy
+    PaymentManager o-- Payment : manages
     PaymentMethod <|.. CreditCardPayment
     PaymentMethod <|.. DigitalWalletPayment
-
     Refundable <|.. CreditCardPayment
     Refundable <|.. DigitalWalletPayment
-
-    Payment --> PaymentMethod : uses
+    Payment --> PaymentMethod : method
     Payment --> PaymentStatus
-    PaymentManager o-- "0..*" Payment : manages
-    PaymentManager ..> Refundable : invokes refund
-
-    Booking "1" --> "0..1" Payment : has
-
-    %% TICKET MANAGEMENT
 
     class Ticket {
         -String ticketId
         -TicketStatus status
         -Booking booking
         +cancelTicket() void
-        +displayInfo() void
+        +getTicketId() String
+        +getStatus() TicketStatus
     }
 
     class TicketManager {
-        -List~Ticket~ tickets
-        +generateTicket(Booking booking) Ticket
-        +findTicket(String ticketId) Ticket
-        +findTicketByBooking(String bookingId) Ticket
-        +cancelTicket(String ticketId) void
-        +displayTicket(String ticketId) void
+        -TicketRepository repository
+        +generateTicket(Booking) Ticket
+        +findTicket(String) Ticket
+        +findTicketByBooking(Booking) Ticket
+        +cancelTicket(String) void
+        +getAllTickets() List~Ticket~
     }
+
+    class TicketRepository {
+        <<interface>>
+        +save(Ticket) void
+        +findById(String) Ticket
+        +findLatestByBooking(Booking) Ticket
+        +findAll() List~Ticket~
+    }
+
+    class InMemoryTicketRepository
 
     class TicketStatus {
         <<enumeration>>
@@ -285,36 +398,57 @@ classDiagram
         CANCELLED
     }
 
-    Booking "1" --> "0..1" Ticket : generates
+    Ticket --> Booking : booking
     Ticket --> TicketStatus
-    TicketManager o-- "0..*" Ticket : manages
+    TicketManager --> TicketRepository : uses
+    TicketRepository <|.. InMemoryTicketRepository
+    TicketManager o-- Ticket : manages
 
-    %% SYSTEM COORDINATION
-
-    class ReservationSystem {
+    class AirlineSystem {
         -UserManager userManager
         -FlightManager flightManager
-        -BookingManager bookingManager
-        -PaymentManager paymentManager
         -AirlineManager airlineManager
+        -SeatManager seatManager
+        -BookingManager bookingManager
         -TicketManager ticketManager
-        +registerUser(User user) void
-        +searchFlights(String from, String to) List~Flight~
-        +handleBooking(String passengerId, String flightId, String seatNumber) Ticket
-        +handleBookingCancellation(String bookingId) void
+        -PaymentManager paymentManager
+        -List~BookingEventListener~ listeners
+        +getInstance() AirlineSystem
+        +bookSeat(Passenger, Flight, String) Booking
+        +payAndConfirm(String, PaymentMethod) Ticket
+        +cancelBooking(Passenger, String) boolean
+        +getTicket(Booking) Ticket
+        +addBookingEventListener(BookingEventListener) void
     }
 
-    ReservationSystem --> UserManager
-    ReservationSystem --> FlightManager
-    ReservationSystem --> BookingManager
-    ReservationSystem --> PaymentManager
-    ReservationSystem --> AirlineManager
-    ReservationSystem --> TicketManager
+    class AppContext {
+        -AirlineSystem system
+        +getSystem() AirlineSystem
+    }
 
-    Admin ..> FlightManager : uses
-    Admin ..> AirlineManager : uses
-    Admin ..> BookingManager : views
-    Admin ..> UserManager : uses
+    class BookingEventListener {
+        <<interface>>
+        +onBookingConfirmed(Booking, Ticket) void
+        +onBookingCancelled(Booking, boolean) void
+    }
 
+    class LoyaltyPointsListener {
+        -int earnedPoints
+        +onBookingConfirmed(Booking, Ticket) void
+        +onBookingCancelled(Booking, boolean) void
+    }
 
+    AirlineSystem *-- UserManager
+    AirlineSystem *-- FlightManager
+    AirlineSystem *-- AirlineManager
+    AirlineSystem *-- SeatManager
+    AirlineSystem *-- BookingManager
+    AirlineSystem *-- TicketManager
+    AirlineSystem *-- PaymentManager
+    AirlineSystem o-- BookingEventListener : notifies
+    BookingEventListener <|.. LoyaltyPointsListener
+    AirlineSystem ..> Booking : coordinates
+    AirlineSystem ..> Payment : coordinates
+    AirlineSystem ..> Ticket : coordinates
+    AppContext --> AirlineSystem : configures
 ```

@@ -8,6 +8,7 @@ import com.airline.flight.repository.InMemoryFlightRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.time.LocalDateTime;
 
 public class FlightManager {
     private final FlightRepository repository;
@@ -26,6 +27,10 @@ public class FlightManager {
     public void addFlight(Flight flight) {
         if (flight == null) {
             throw new IllegalArgumentException("Flight cannot be null.");
+        }
+        if (flight.getDepartureTime() != null
+                && !flight.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Flight departure time must be in the future.");
         }
         if (findFlight(flight.getFlightId()) != null) {
             throw new IllegalArgumentException("Flight with ID " + flight.getFlightId() + " already exists.");

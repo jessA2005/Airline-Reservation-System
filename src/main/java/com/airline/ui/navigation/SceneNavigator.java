@@ -1,7 +1,10 @@
 package com.airline.ui.navigation;
 
 import com.airline.system.AirlineSystem;
-import com.airline.ui.util.Login.*;
+import com.airline.ui.*;
+import com.airline.ui.passenger.PassengerView;
+import com.airline.ui.util.Admin.AdminView;
+import com.airline.user.Passenger;
 import javafx.stage.Stage;
 
 public class SceneNavigator {
@@ -27,5 +30,15 @@ public class SceneNavigator {
     public void showSignup() {
         SignupView signupView = new SignupView(this, system.getUserManager());
         stage.setScene(signupView.getScene());
+    }
+
+    public void showPassenger(Passenger passenger) {
+        PassengerView passengerView = new PassengerView(passenger, this, system);
+        stage.setScene(passengerView.getScene());
+    }
+
+    public void showAdmin() {
+        AdminView adminView = new AdminView(this);
+        stage.setScene(adminView.getScene());
     }
 }

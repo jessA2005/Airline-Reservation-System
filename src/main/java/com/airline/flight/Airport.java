@@ -32,7 +32,11 @@ public class Airport {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Airport name cannot be null or empty.");
         }
-        this.name = name;
+        String normalizedName = name.trim();
+        if (normalizedName.codePoints().noneMatch(Character::isLetter)) {
+            throw new IllegalArgumentException("Airport name must contain at least one letter.");
+        }
+        this.name = normalizedName;
     }
 
     public String getCity() {
@@ -43,7 +47,11 @@ public class Airport {
         if (city == null || city.trim().isEmpty()) {
             throw new IllegalArgumentException("Airport city cannot be null or empty.");
         }
-        this.city = city;
+        String normalizedCity = city.trim().replaceAll("\\s+", " ");
+        if (normalizedCity.codePoints().noneMatch(Character::isLetter)) {
+            throw new IllegalArgumentException("Airport city must contain at least one letter.");
+        }
+        this.city = normalizedCity;
     }
 
     public String getCountry() {
@@ -54,7 +62,21 @@ public class Airport {
         if (country == null || country.trim().isEmpty()) {
             throw new IllegalArgumentException("Airport country cannot be null or empty.");
         }
-        this.country = country;
+        String normalizedCountry = country.trim().replaceAll("\\s+", " ");
+        if (normalizedCountry.codePoints().noneMatch(Character::isLetter)) {
+            throw new IllegalArgumentException("Airport country must contain at least one letter.");
+        }
+        this.country = normalizeCountry(normalizedCountry);
+    }
+
+    private String normalizeCountry(String country) {
+        return switch (country.toLowerCase(java.util.Locale.ROOT)) {
+            case "egy", "eg", "egypt" -> "Egypt";
+            case "uae", "united arab emirates" -> "United Arab Emirates";
+            case "usa", "us", "united states", "united states of america" -> "United States";
+            case "uk", "gb", "united kingdom" -> "United Kingdom";
+            default -> country;
+        };
     }
 
     /** Legacy console presentation; remove after callers render airport fields in the UI. */

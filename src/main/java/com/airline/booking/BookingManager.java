@@ -12,6 +12,7 @@ import com.airline.booking.repository.InMemoryBookingRepository;
 import com.airline.user.Passenger;
 import com.airline.flight.Flight;
 import com.airline.booking.exception.*;
+import java.time.LocalDateTime;
 
 /**
  *
@@ -63,6 +64,11 @@ public class BookingManager {
 
         if (flight == null)
             throw new InvalidBookingException("Flight is required.");
+
+        if (flight.getDepartureTime() != null
+                && !flight.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new InvalidBookingException("Cannot book a flight whose departure time has passed.");
+        }
 
         if (seat == null)
             throw new InvalidBookingException("Seat is required.");

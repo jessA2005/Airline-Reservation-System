@@ -30,7 +30,11 @@ public class Airline {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Airline name cannot be null or empty.");
         }
-        this.name = name;
+        String normalizedName = name.trim();
+        if (normalizedName.codePoints().noneMatch(Character::isLetter)) {
+            throw new IllegalArgumentException("Airline name must contain at least one letter.");
+        }
+        this.name = normalizedName;
     }
 
     public String getCountry() {
@@ -41,7 +45,11 @@ public class Airline {
         if (country == null || country.trim().isEmpty()) {
             throw new IllegalArgumentException("Airline country cannot be null or empty.");
         }
-        this.country = country;
+        String normalizedCountry = country.trim();
+        if (normalizedCountry.codePoints().noneMatch(Character::isLetter)) {
+            throw new IllegalArgumentException("Country must contain at least one letter.");
+        }
+        this.country = normalizedCountry;
     }
 
     /** Legacy console presentation; remove after callers render airline fields in the UI. */

@@ -72,6 +72,16 @@ class FlightAndAirlineManagerTest {
     }
 
     @Test
+    void rejectsAddingFlightWithPastDeparture() {
+        LocalDateTime departure = LocalDateTime.now().minusHours(2);
+        Flight pastFlight = new DomesticFlight("PAST-1", 100, cairo, luxor, 10,
+                departure, departure.plusHours(1));
+
+        assertThrows(IllegalArgumentException.class, () -> flightManager.addFlight(pastFlight));
+        assertNull(flightManager.findFlight("PAST-1"));
+    }
+
+    @Test
     void searchesByAirportCodeOrCityAndReturnsOnlyMatchingRoute() {
         Flight cairoLuxor = new DomesticFlight("D1", 100, cairo, luxor, 10);
         Flight cairoAlex = new DomesticFlight("D2", 100, cairo, alexandria, 10);

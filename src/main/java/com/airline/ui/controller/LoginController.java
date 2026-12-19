@@ -3,6 +3,7 @@ package com.airline.ui.controller;
 import com.airline.ui.navigation.SceneNavigator;
 import com.airline.user.Passenger;
 import com.airline.user.User;
+import com.airline.user.Admin;
 import com.airline.user.UserManager;
 import javafx.scene.control.Alert;
 import javafx.scene.control.PasswordField;
@@ -50,7 +51,10 @@ public class LoginController {
                         "Welcome!");
                 if (user instanceof Passenger passenger) {
                     navigator.showPassenger(passenger);
+                } else if (user instanceof Admin) {
+                    navigator.showAdmin();
                 }
+               
             }
         } catch (IllegalArgumentException e) {
             showMessage(Alert.AlertType.ERROR, "Error", e.getMessage());

@@ -147,9 +147,9 @@ public class AdminFlights {
         fareField.setPromptText("e.g. 120");
         ComboBox<Airport> fromBox = airportBox("Choose origin");
         ComboBox<Airport> toBox = airportBox("Choose destination");
-        DatePicker depDate = new DatePicker(LocalDate.now());
+        DatePicker depDate = new DatePicker(LocalDate.now().plusDays(1));
         TextField depTime = new TextField("09:00");
-        DatePicker arrDate = new DatePicker(LocalDate.now());
+        DatePicker arrDate = new DatePicker(LocalDate.now().plusDays(1));
         TextField arrTime = new TextField("10:00");
         TextField taxField = new TextField();
         taxField.setPromptText("e.g. 15");
@@ -213,6 +213,9 @@ public class AdminFlights {
                 } catch (DateTimeParseException ex) {
                     throw new IllegalArgumentException("Times must look like 09:00.");
                 }
+                if (!departure.isAfter(LocalDateTime.now())) {
+                    throw new IllegalArgumentException("Departure must be in the future.");
+                }
                 if (!arrival.isAfter(departure)) throw new IllegalArgumentException("Arrival must be after departure.");
 
                 if (international) {
@@ -231,8 +234,12 @@ public class AdminFlights {
         dialog.setResultConverter(button -> button == addType ? created[0] : null);
 
         dialog.showAndWait().ifPresent(flight -> {
-            manager.addFlight(flight);
-            flights.add(flight);
+            try {
+                manager.addFlight(flight);
+                flights.add(flight);
+            } catch (IllegalArgumentException exception) {
+                new Alert(Alert.AlertType.ERROR, exception.getMessage()).showAndWait();
+            }
         });
     }
 

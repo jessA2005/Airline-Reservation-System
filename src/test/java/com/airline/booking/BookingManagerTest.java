@@ -7,6 +7,7 @@ import com.airline.flight.Airport;
 import com.airline.flight.DomesticFlight;
 import com.airline.user.Passenger;
 import com.airline.user.StandardPassenger;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +47,20 @@ class BookingManagerTest {
         assertThrows(InvalidBookingException.class, () -> bookingManager.createBooking(passenger, null, "1A"));
         assertThrows(InvalidBookingException.class, () -> bookingManager.createBooking(passenger, flight, (Seat) null));
         assertThrows(InvalidBookingException.class, () -> bookingManager.createBooking(passenger, flight, "9Z"));
+    }
+
+    @Test
+    void rejectsBookingPastDepartureWithoutReservingSeat() {
+        LocalDateTime departure = LocalDateTime.now().minusHours(2);
+        DomesticFlight pastFlight = new DomesticFlight("PAST-100", 100, flight.getOrigin(),
+                flight.getDestination(), 10, departure, departure.plusHours(1));
+        Seat pastFlightSeat = new Seat("1A", SeatClass.ECONOMY);
+        seatManager.addSeat(pastFlight, pastFlightSeat);
+
+        assertThrows(InvalidBookingException.class,
+                () -> bookingManager.createBooking(passenger, pastFlight, "1A"));
+        assertTrue(pastFlightSeat.isAvailable());
+        assertTrue(bookingManager.getBookingsForFlight(pastFlight).isEmpty());
     }
 
     @Test
