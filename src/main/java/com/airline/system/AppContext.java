@@ -1,4 +1,4 @@
-package com.airline;
+package com.airline.system;
 
 import com.airline.system.AirlineSystem;
 import com.airline.system.event.LoyaltyPointsListener;

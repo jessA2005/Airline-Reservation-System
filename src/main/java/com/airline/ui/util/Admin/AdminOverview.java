@@ -1,11 +1,11 @@
 package com.airline.ui.util.Admin;
 
-import com.airline.booking.Booking;
 import com.airline.flight.Flight;
 import com.airline.flight.FlightManager;
 import com.airline.payment.Payment;
+import com.airline.payment.PaymentStatus;
+import com.airline.system.AirlineSystem;
 import com.airline.ui.controller.AdminController;
-import com.airline.user.User;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.scene.control.*;
@@ -26,11 +26,19 @@ public class AdminOverview {
         description.getStyleClass().add("content-description");
         VBox titleBox = new VBox(4, title, description);
 
+        AirlineSystem system = AirlineSystem.getInstance();
+        int totalUsers = system.getUserManager().getAllUsers().size();
+        int totalBookings = system.getBookingManager().getAllBookings().size();
+        double totalRevenue = system.getPaymentManager().getAllPayments().stream()
+                .filter(p -> p.getPaymentStatus() == PaymentStatus.SUCCESSFUL)
+                .mapToDouble(Payment::getAmount)
+                .sum();
+
         HBox statsBox = new HBox(14,
                 statCard("Total Flights", String.valueOf(manager.getAllFlights().size()), "Active flights in the system"),
-                statCard("Total Users", String.valueOf(User.getUserCount()), "Registered users"),
-                statCard("Total Bookings", String.valueOf(Booking.getBookingCounter()), "Completed bookings"),
-                statCard("Revenue", String.valueOf(Payment.getTotalRevenue()), null)
+                statCard("Total Users", String.valueOf(totalUsers), "Registered users"),
+                statCard("Total Bookings", String.valueOf(totalBookings), "Completed bookings"),
+                statCard("Revenue", String.format("$%,.2f", totalRevenue), null)
         );
 
         Label tableTitle = new Label("Departure Table");
