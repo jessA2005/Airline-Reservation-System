@@ -1,16 +1,24 @@
 package com.airline.ticket;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
 import com.airline.booking.Booking;
+import com.airline.ticket.repository.InMemoryTicketRepository;
+import com.airline.ticket.repository.TicketRepository;
 
 public class TicketManager {
-    private final List<Ticket> tickets = new ArrayList<>();
+    private final TicketRepository repository;
 
-    /** Defensive snapshot for ticket history screens. */
-    public List<Ticket> getAllTickets() {
-        return List.copyOf(tickets);
+    public TicketManager() {
+        this(new InMemoryTicketRepository());
+    }
+
+    public TicketManager(TicketRepository repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("repository must not be null");
+        }
+        this.repository = repository;
     }
 
     public Ticket generateTicket(Booking booking) {
@@ -25,34 +33,20 @@ public class TicketManager {
 
         String ticketId = "TKT-" + UUID.randomUUID();
         Ticket newTicket = new Ticket(ticketId, booking);
-        tickets.add(newTicket);
+        repository.save(newTicket);
         return newTicket;
     }
 
     public Ticket findTicket(String ticketId) {
-        if (ticketId == null) {
-            return null;
-        }
-        for (Ticket t : tickets) {
-            if (t.getTicketId().equals(ticketId)) {
-                return t;
-            }
-        }
-        return null;
+        return repository.findById(ticketId);
     }
 
     public Ticket findTicketByBooking(Booking booking) {
-        if (booking == null) {
-            return null;
-        }
-        /*  to read the latest booking of a ticket in case of having multiple tickets with the same booking */
-        for (int i = tickets.size() - 1; i >= 0; i--) {
-            Ticket t = tickets.get(i);
-            if (t.getBooking().equals(booking)) {   //equals requires overriding it in Booking
-                return t;
-            }
-        }
-        return null;
+        return repository.findLatestByBooking(booking);
+    }
+
+    public List<Ticket> getAllTickets() {
+        return repository.findAll();
     }
 
     public void cancelTicket(String ticketId) {
@@ -61,6 +55,7 @@ public class TicketManager {
             throw new IllegalArgumentException("Ticket not found");
         }
         ticket.cancelTicket();
+        repository.save(ticket);
     }
 
     /** Legacy console presentation; use findTicket() and render the returned ticket in the UI. */
