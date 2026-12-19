@@ -1,4 +1,263 @@
-# Airline System UML
+# Airline Management System
+
+## Project overview
+
+A Java desktop application for managing airline data and passenger bookings. It has login and account creation screens, a passenger flow for searching flights and managing bookings, and an admin dashboard for managing users, airlines, airports, flights, bookings, and payments. The application is an in-memory, single-process program: its data is reset when it is restarted.
+
+The application is a modular monolith organized into four logical layers, with MVC inside the Presentation layer. All layers run in one Java process and share one `AirlineSystem` instance; this is not a microservices deployment.
+
+## Requirements and running
+
+- JDK 17 or newer. Maven compiles the application with Java release 17.
+- Maven 3.6 or newer, or an IDE with Maven support such as NetBeans.
+- A desktop environment that can open JavaFX windows.
+
+From the directory containing `pom.xml`, start the application with:
+
+```shell
+mvn javafx:run
+```
+
+Run the automated tests with:
+
+```shell
+mvn test
+```
+
+The JavaFX Maven plugin is configured to launch `com.airline.Main`. For IDE run configurations, use that class or the Maven goal `javafx:run`. Running a JavaFX `Application` directly with a plain Java command can fail if JavaFX runtime modules are not on the launch path.
+
+At startup, `Main` seeds demo users and flights only when the corresponding managers are empty. Demo login credentials are:
+
+| Role               | Email                | Password         |
+| ------------------ | -------------------- | ---------------- |
+| Admin              | `admin@mail.com`     | `admin123456789` |
+| Standard passenger | `passenger@mail.com` | `pass123456789`  |
+| Frequent flyer     | `flyer@mail.com`     | `flyer123456789` |
+
+Demo flights use Cairo (`CAI`), Hurghada (`HRG`), Luxor (`LXR`), and Dubai (`DXB`) airports and are seeded for future dates. They are sample data, not real schedules.
+
+## Main user workflows
+
+### Account creation and login
+
+`SignupView` gathers account information and delegates account creation to `SignupController`, which constructs a `StandardPassenger` or `FrequentFlyerPassenger` and calls `UserManager.registerUser`. Password confirmation and the minimum six-character check are performed in the view/controller flow for immediate feedback; account and passenger field validation is enforced in backend model/manager code as well. `User` stores a BCrypt password hash and `UserManager.authenticate` checks the submitted password against that hash. `LoginController` routes an authenticated passenger to the passenger area and an admin to the admin dashboard.
+
+### Search and reserve a seat
+
+The passenger selects origin, destination, and travel date. `SearchFlightsController` reads flights and airports from the shared system, filters matching flights, excludes past departures, and displays availability. `SelectSeatController` shows available seats in a cabin and the estimated price, including the frequent-flyer discount. Selecting a seat calls `AirlineSystem.bookSeat`, which delegates to `BookingManager` to validate the flight and seat, calculate the price, reserve the seat, and create a pending booking. A pending booking has not been paid for and does not yet have a ticket.
+
+### Pay, confirm, and receive a ticket
+
+The passenger opens My Bookings and chooses payment. `AirlineSystem.payAndConfirm` coordinates the cross-module operation: it checks the pending booking, processes payment, records the payment ID, confirms the booking, creates a ticket, and notifies booking listeners. A declined payment leaves the booking pending so payment can be retried. The payment implementations in this project simulate payment; they do not connect to a real payment provider.
+
+### Cancel and refund
+
+Cancellation starts from My Bookings and passes through `AirlineSystem.cancelBooking`. The booking is cancelled and its seat released; a valid ticket is cancelled too. If the booking had a payment, the payment manager applies the configured refund policy and asks the payment method to refund. A refund is only possible when that payment implementation supports refunds. Loyalty listeners can respond to booking confirmation and cancellation events.
+
+## Architecture and package guide
+
+`Main` is the JavaFX application entry point. It creates `AppContext`, seeds sample data, creates a `SceneNavigator`, and shows the login view. `AppContext` gets the shared `AirlineSystem` and registers the loyalty listener. `AirlineSystem` is the composition point for managers and coordinates workflows that span bookings, payments, tickets, and events. Managers own module-level operations; the system class is not a replacement for those managers.
+
+| Package                          | Responsibility                                                        |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `com.airline`                    | JavaFX entry point and demo data setup.                               |
+| `com.airline.user`               | Users, admins, passenger types, password handling, and user manager.  |
+| `com.airline.user.repository`    | User repository interface and in-memory implementation.               |
+| `com.airline.flight`             | Airlines, airports, domestic/international flights, and managers.     |
+| `com.airline.flight.repository`  | Airline and flight repository abstractions and in-memory stores.      |
+| `com.airline.flight.filter`      | Reusable flight search predicates, including route matching.          |
+| `com.airline.booking`            | Seats, seat management, booking state, and booking manager.           |
+| `com.airline.booking.repository` | Booking repository abstraction and in-memory implementation.          |
+| `com.airline.booking.pricing`    | Booking price calculation strategy.                                   |
+| `com.airline.booking.exception`  | Booking and seat domain exceptions.                                   |
+| `com.airline.payment`            | Payments, payment methods, statuses, and payment manager.             |
+| `com.airline.payment.repository` | Payment repository abstraction and in-memory implementation.          |
+| `com.airline.payment.policy`     | Refund policy abstraction and its current full-refund policy.         |
+| `com.airline.ticket`             | Ticket state and ticket manager.                                      |
+| `com.airline.ticket.repository`  | Ticket repository abstraction and in-memory implementation.           |
+| `com.airline.system`             | Shared application context and cross-manager workflows.               |
+| `com.airline.system.event`       | Booking event contract and loyalty points listener.                   |
+| `com.airline.ui`                 | Login and signup views.                                               |
+| `com.airline.ui.passenger`       | Passenger search, seat selection, bookings, profile, and shell views. |
+| `com.airline.ui.controller`      | Event handlers and view-facing adapters that call backend services.   |
+| `com.airline.ui.navigation`      | Scene switching between login, signup, passenger, and admin screens.  |
+| `com.airline.ui.util.Admin`      | Admin dashboard and its management pages.                             |
+| `src/main/resources`             | Shared JavaFX stylesheet and application logo.                        |
+| `src/test/java`                  | JUnit 5 unit tests.                                                   |
+
+The repository interfaces make storage replaceable, but the current implementations are in-memory. The project has no database, persistence across restarts, network API, or external payment gateway.
+
+### Four-layer architecture and MVC
+
+The four layers describe responsibilities rather than one-to-one package names. The Model in MVC is not a single `Model` class: it is represented by the application services and domain objects used by the controllers.
+
+| Layer | What belongs here | Project examples |
+| --- | --- | --- |
+| Presentation (MVC) | JavaFX screens, event handlers, and navigation | `LoginView`, `SearchFlightsView`, `AdminView`; `LoginController`, `SearchFlightsController`, `AdminController`; `SceneNavigator` |
+| Application / service | Coordinates use cases and manages module operations | `AirlineSystem`, `UserManager`, `FlightManager`, `BookingManager`, `PaymentManager`, `TicketManager`, `SeatManager`, `AirlineManager` |
+| Domain | Business objects, state, rules, and extension contracts | `User`, `Flight`, `Booking`, `Payment`, `Ticket`, their subtypes and enums, pricing strategies, filters, refund policies, and domain exceptions |
+| Persistence | Storage contracts and storage adapters | repository interfaces and `InMemory*Repository` implementations |
+
+Controllers call application services; services coordinate domain objects and use repository contracts. The in-memory repositories implement those contracts. This is a logical layered design in the current codebase, not a claim that every class has a dedicated package or that data survives an application restart.
+
+## Important domain rules
+
+- New accounts are validated by backend classes/managers; passwords are hashed with BCrypt and are not stored as plain text.
+- Only future flights can be added/booked; passenger search also hides flights whose departure time has passed.
+- Seats belong to a flight and can only be reserved once at a time.
+- Creating a booking reserves a seat and creates a pending booking. Payment confirmation is a separate step.
+- Tickets are issued only after successful payment and confirmation.
+- A cancellation releases the seat and cancels an issued ticket; a refund depends on the payment and refund policy.
+- The current data stores are process-local. Restarting the app loses accounts, bookings, payments, tickets, and any changes made in the admin screens.
+
+## Tests
+
+Tests use JUnit 5 and focus on individual classes and their direct collaborators. They assert successful outcomes, rejected operations, and state changes for user validation/password behavior, flight and airline management, flight filtering, booking and seat rules, payment/refund behavior, ticket behavior, booking pricing/repository behavior, and passenger flight search. Execute them with `mvn test`; Maven writes reports under `target/surefire-reports`.
+
+## UML diagrams
+
+The overview diagrams use color to separate domain models, services/controllers, interfaces, and UI views. The detailed diagrams below retain the fuller class relationships and key operations. Constructors and routine accessors are omitted to keep the UML readable.
+
+**Color key:** blue = domain model, green = manager/service/controller, gold = interface or contract, purple = in-memory repository, pink = enum/state, red = exception, and rose = JavaFX view.
+
+### Four-layer architecture with MVC presentation
+
+```mermaid
+classDiagram
+    namespace Presentation_MVC {
+        class Main
+        class SceneNavigator
+        class SearchFlightsView
+        class SearchFlightsController
+        class AdminView
+        class AdminController
+    }
+    namespace Application_Services {
+        class AirlineSystem
+        class FlightManager
+        class BookingManager
+        class PaymentManager
+        class TicketManager
+    }
+    namespace Domain_Model {
+        class Flight
+        class DomesticFlight
+        class InternationalFlight
+        class Booking
+        class Payment
+        class Ticket
+        class FlightFilter
+        class PricingStrategy
+    }
+    namespace Persistence_Adapters {
+        class FlightRepository
+        class InMemoryFlightRepository
+        class BookingRepository
+        class InMemoryBookingRepository
+    }
+
+    Main ..> SceneNavigator : launches
+    SceneNavigator ..> SearchFlightsView : displays
+    SearchFlightsView ..> SearchFlightsController : sends user actions
+    SearchFlightsController ..> AirlineSystem : requests use cases
+    AdminView ..> AdminController : sends user actions
+    AdminController ..> AirlineSystem : requests use cases
+    AirlineSystem --> FlightManager : coordinates
+    AirlineSystem --> BookingManager : coordinates
+    AirlineSystem --> PaymentManager : coordinates
+    AirlineSystem --> TicketManager : coordinates
+    FlightManager --> Flight : manages and sorts
+    BookingManager --> Booking : creates and updates
+    PaymentManager --> Payment : processes
+    TicketManager --> Ticket : issues
+    Flight <|-- DomesticFlight
+    Flight <|-- InternationalFlight
+    FlightManager --> FlightRepository : depends on contract
+    FlightRepository <|.. InMemoryFlightRepository : implements
+    BookingManager --> BookingRepository : depends on contract
+    BookingRepository <|.. InMemoryBookingRepository : implements
+
+    classDef presentation fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#172033
+    classDef application fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
+    classDef domain fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
+    classDef persistence fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#172033
+    class Main,SceneNavigator,SearchFlightsView,SearchFlightsController,AdminView,AdminController presentation
+    class AirlineSystem,FlightManager,BookingManager,PaymentManager,TicketManager application
+    class Flight,DomesticFlight,InternationalFlight,Booking,Payment,Ticket,FlightFilter,PricingStrategy domain
+    class FlightRepository,InMemoryFlightRepository,BookingRepository,InMemoryBookingRepository persistence
+```
+
+### Backend and domain UML
+
+#### At a glance
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryTextColor":"#172033","lineColor":"#64748b"}}}%%
+classDiagram
+    class User {
+        <<abstract>>
+    }
+    class Admin
+    class Passenger {
+        <<abstract>>
+    }
+    class StandardPassenger
+    class FrequentFlyerPassenger
+    class Flight {
+        <<abstract>>
+        +calculatePrice() double
+        +compareTo(Flight) int
+    }
+    class DomesticFlight
+    class InternationalFlight
+    class Comparable {
+        <<interface>>
+    }
+    class FlightManager {
+        +sortFlights(List~T~) void
+    }
+    class BookingManager
+    class Booking
+    class PaymentManager
+    class Payment
+    class TicketManager
+    class Ticket
+    class CreditCardPayment
+    class DigitalWalletPayment
+    class PaymentMethod {
+        <<interface>>
+    }
+    class Refundable {
+        <<interface>>
+    }
+
+    User <|-- Admin
+    User <|-- Passenger
+    Passenger <|-- StandardPassenger
+    Passenger <|-- FrequentFlyerPassenger
+    Flight <|-- DomesticFlight
+    Flight <|-- InternationalFlight
+    Flight ..|> Comparable : implements
+    FlightManager --> Flight : manages and sorts
+    BookingManager --> Booking : creates and manages
+    PaymentManager --> Payment : processes
+    TicketManager --> Ticket : issues and cancels
+    PaymentMethod <|.. CreditCardPayment
+    PaymentMethod <|.. DigitalWalletPayment
+    Refundable <|.. CreditCardPayment
+    Refundable <|.. DigitalWalletPayment
+
+    classDef model fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
+    classDef service fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
+    classDef contract fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#172033
+    class User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Flight,DomesticFlight,InternationalFlight,Booking,Payment,Ticket,CreditCardPayment,DigitalWalletPayment model
+    class FlightManager,BookingManager,PaymentManager,TicketManager service
+    class Comparable,PaymentMethod,Refundable contract
+```
+
+`FlightManager.sortFlights` is generic: `<T extends Comparable<T>>`. `Flight` implements `Comparable<Flight>` by comparing calculated prices, and the passenger search screen now calls this method from its **Price: Low to High** action.
+
+#### Detailed backend relationships
 
 ```mermaid
 classDiagram
@@ -139,6 +398,7 @@ classDiagram
         +searchFlights(FlightFilter) List~Flight~
         +searchFlights(String, String) List~Flight~
         +getAllFlights() List~Flight~
+        +sortFlights(List~T~) void
     }
 
     class AirlineRepository {
@@ -267,6 +527,14 @@ classDiagram
         CANCELLED
     }
 
+    class InvalidBookingException {
+        <<exception>>
+    }
+
+    class SeatUnavailableException {
+        <<exception>>
+    }
+
     Seat --> SeatClass
     SeatManager o-- Seat : tracks
     Booking --> Passenger : passenger
@@ -277,6 +545,8 @@ classDiagram
     BookingRepository <|.. InMemoryBookingRepository
     BookingManager --> SeatManager : reserves seats
     BookingManager --> PricingStrategy : prices bookings
+    BookingManager ..> InvalidBookingException : throws
+    BookingManager ..> SeatUnavailableException : throws
     PricingStrategy <|.. StandardPricingStrategy
     BookingManager o-- Booking : manages
 
@@ -451,11 +721,24 @@ classDiagram
     AirlineSystem ..> Payment : coordinates
     AirlineSystem ..> Ticket : coordinates
     AppContext --> AirlineSystem : configures
+
+    classDef model fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
+    classDef service fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
+    classDef contract fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#172033
+    classDef storage fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#172033
+    classDef state fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#172033
+    classDef error fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#172033
+    class User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Airline,Airport,Flight,DomesticFlight,InternationalFlight,Seat,Booking,Payment,Ticket model
+    class UserManager,AirlineManager,FlightManager,SeatManager,BookingManager,PaymentManager,TicketManager,AirlineSystem,AppContext,LoyaltyPointsListener service
+    class UserRepository,AirlineRepository,FlightRepository,FlightFilter,Comparable,BookingRepository,PricingStrategy,PaymentRepository,PaymentMethod,Refundable,RefundPolicy,TicketRepository,BookingEventListener contract
+    class InMemoryUserRepository,InMemoryAirlineRepository,InMemoryFlightRepository,InMemoryBookingRepository,InMemoryPaymentRepository,InMemoryTicketRepository storage
+    class SeatClass,BookingStatus,PaymentStatus,TicketStatus state
+    class InvalidBookingException,SeatUnavailableException error
 ```
 
 ## JavaFX UI and controller UML
 
-The first diagram shows the backend/domain layer. This diagram shows the UI entry point, navigation, and controller methods that connect UI actions to backend services. Controller methods that are UI callbacks or data providers are included; constructors and simple field accessors are omitted.
+This diagram shows the UI entry point, navigation, and the controller methods that connect UI actions to backend services. The passenger search controller includes the generic price-sort path used by the view.
 
 ```mermaid
 classDiagram
@@ -503,6 +786,7 @@ classDiagram
         +getAvailableAirports() List~Airport~
         +getAllFlights() List~Flight~
         +filterFlights(Airport, Airport, LocalDate) List~Flight~
+        +sortFlightsByPrice(List~Flight~) List~Flight~
         +getAvailableSeatCount(Flight) int
         +onSelectSeatClicked(Flight) void
     }
@@ -541,6 +825,13 @@ classDiagram
     class SignupView
     class PassengerView
     class AdminView
+    class AdminOverview
+    class AdminFlights
+    class AdminAirlines
+    class AdminAirports
+    class AdminUsers
+    class AdminBookings
+    class AdminPayments
     class SearchFlightsView
     class SelectSeatView
     class MyBookingsView
@@ -549,6 +840,7 @@ classDiagram
     Main ..> AppContext : creates
     Main ..> SceneNavigator : starts UI
     Main ..> AirlineSystem : seeds demo data
+    Main --|> Application : JavaFX entry point
     AppContext --> AirlineSystem : configures listeners
     SceneNavigator --> AirlineSystem : uses
     SceneNavigator ..> LoginView : displays
@@ -563,14 +855,55 @@ classDiagram
     MyBookingsView ..> MyBookingsController : delegates booking actions
     ProfileView ..> PassengerController : uses passenger context
     AdminView ..> AdminController : delegates admin actions
+    AdminController ..> AdminOverview : displays page
+    AdminController ..> AdminFlights : displays page
+    AdminController ..> AdminAirlines : displays page
+    AdminController ..> AdminAirports : displays page
+    AdminController ..> AdminUsers : displays page
+    AdminController ..> AdminBookings : displays page
+    AdminController ..> AdminPayments : displays page
     LoginController ..> UserManager : authenticates
     SignupController ..> UserManager : registers
     PassengerController ..> SceneNavigator : navigates
     PassengerController ..> AirlineSystem : accesses workflows
     SearchFlightsController ..> AirlineSystem : searches flights and seats
+    SearchFlightsController ..> FlightManager : generic fare sort
     SelectSeatController ..> AirlineSystem : books and prices
     MyBookingsController ..> AirlineSystem : manages bookings, payment, tickets
     AdminController ..> AirlineSystem : accesses managers
+
+    classDef app fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#172033
+    classDef controller fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
+    classDef view fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#172033
+    classDef backend fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
+    class Main,AppContext,SceneNavigator app
+    class LoginController,SignupController,PassengerController,SearchFlightsController,SelectSeatController,MyBookingsController,AdminController controller
+    class LoginView,SignupView,PassengerView,AdminView,SearchFlightsView,SelectSeatView,MyBookingsView,ProfileView,AdminOverview,AdminFlights,AdminAirlines,AdminAirports,AdminUsers,AdminBookings,AdminPayments view
+    class AirlineSystem,UserManager,FlightManager,BookingManager,PaymentManager,TicketManager,SeatManager backend
 ```
 
-The diagrams are an architectural overview, not a generated API reference. The earlier domain diagram also omits some constructors, getters, setters, and small helper methods; it was not a complete list of every method in every class.
+### How the UML maps to the marking scheme
+
+- **Correct UML:** inheritance, interface realization, manager dependencies, repository implementations, and entity associations are shown across the diagrams.
+- **OOP concepts:** `User` and `Flight` are abstract bases; passenger and flight subtypes override behavior; `FlightFilter`, `PricingStrategy`, `PaymentMethod`, `Refundable`, and booking listeners are contracts that allow implementations to vary.
+- **Encapsulation and extension:** managers depend on repository interfaces and pricing/refund policies, while the in-memory repositories and concrete strategies can be replaced or extended with limited caller changes.
+- **Generic sort demonstration:** the price-sort button in passenger flight search calls `SearchFlightsController.sortFlightsByPrice`, which delegates to `FlightManager.sortFlights`. `Flight.compareTo` compares calculated fares. The test `sortsComparableFlightsByCalculatedPrice` verifies the order.
+- **Exception handling:** `BookingManager` reports invalid and unavailable bookings with domain exceptions; `SelectSeatController` catches booking failures and shows the message in the UI.
+- **Connected JavaFX UI:** views delegate user actions to controllers, which call the shared `AirlineSystem` and managers.
+- **Unit-testing bonus:** JUnit tests live under `src/test/java` and check normal results, rejected inputs, state transitions, and sorting. Keep the presentation examples focused on these isolated unit tests, consistent with the testing slides.
+
+The presentation guidelines specify this 15-minute order:
+
+| Segment                  |  Time | Project example                                                                                          |
+| ------------------------ | ----: | -------------------------------------------------------------------------------------------------------- |
+| System overview and UML  | 3 min | Start with the at-a-glance diagram, then explain the managers and shared system.                         |
+| OOP concepts             | 3 min | Show `Flight` polymorphism and the `User` inheritance hierarchy; explain encapsulation and an interface. |
+| Generic sort             | 1 min | Use the passenger search **Price: Low to High** action and point to `FlightManager.sortFlights`.         |
+| Exception handling       | 1 min | Show `BookingManager` throwing domain exceptions and `SelectSeatController` handling them for display.   |
+| GUI walkthrough          | 2 min | Trace a search action from `SearchFlightsView` to its controller and backend.                            |
+| Live demo                | 3 min | Prepare login, search, sort, reserve, and a booking/payment path; have demo data ready.                  |
+| Q&A and individual roles | 2 min | Each member should explain their own contribution and answer a question.                                 |
+
+The code can demonstrate the technical criteria, but member names and individual contributions must be supplied by the team for the presentation.
+
+These UMLs show the main design and relevant methods, not every constructor, getter, setter, or helper method. For the presentation, use the at-a-glance diagram first, then zoom into the detailed view that supports the point you are explaining.
