@@ -452,3 +452,125 @@ classDiagram
     AirlineSystem ..> Ticket : coordinates
     AppContext --> AirlineSystem : configures
 ```
+
+## JavaFX UI and controller UML
+
+The first diagram shows the backend/domain layer. This diagram shows the UI entry point, navigation, and controller methods that connect UI actions to backend services. Controller methods that are UI callbacks or data providers are included; constructors and simple field accessors are omitted.
+
+```mermaid
+classDiagram
+    class Main {
+        +start(Stage) void
+        +main(String[]) void
+        -seedDemoAccounts(UserManager) void
+        -seedDemoFlights(AirlineSystem) void
+        -addDemoFlight(AirlineSystem, Flight) void
+    }
+
+    class AppContext {
+        -AirlineSystem system
+        +AppContext()
+        +getSystem() AirlineSystem
+    }
+
+    class SceneNavigator {
+        -Stage stage
+        -AirlineSystem system
+        +showLogin() void
+        +showSignup() void
+        +showPassenger(Passenger) void
+        +showAdmin() void
+    }
+
+    class LoginController {
+        +onLoginBtnClicked() void
+        +fillDemoAccount(String, String) void
+    }
+
+    class SignupController {
+        +onCreateAccountClicked() void
+    }
+
+    class PassengerController {
+        +showSearchFlights() void
+        +showSelectSeat(Flight) void
+        +showMyBookings() void
+        +showProfile() void
+        +onSignOutClicked() void
+    }
+
+    class SearchFlightsController {
+        +getAvailableAirports() List~Airport~
+        +getAllFlights() List~Flight~
+        +filterFlights(Airport, Airport, LocalDate) List~Flight~
+        +getAvailableSeatCount(Flight) int
+        +onSelectSeatClicked(Flight) void
+    }
+
+    class SelectSeatController {
+        +getDiscountRate() double
+        +calculateCabinPrice(SeatClass) double
+        +getAvailableSeatsForCabin(SeatClass) List~Seat~
+        +onBackClicked() void
+        +onConfirmBookingClicked(Seat) void
+    }
+
+    class MyBookingsController {
+        +getPassengerBookings() List~Booking~
+        +countActiveBookings(List~Booking~) long
+        +countCancelledBookings(List~Booking~) long
+        +calculateTotalSpent(List~Booking~) double
+        +onBookFlightClicked() void
+        +payBooking(Booking) boolean
+        +showTicket(Booking) void
+        +cancelBooking(Booking) boolean
+    }
+
+    class AdminController {
+        +getFlightManager() FlightManager
+        +getAirlineManager() AirlineManager
+        +getUserManager() UserManager
+        +getBookingManager() BookingManager
+        +getPaymentManager() PaymentManager
+        +getAirports() List~Airport~
+        +goTo(String) void
+        +logout() void
+    }
+
+    class LoginView
+    class SignupView
+    class PassengerView
+    class AdminView
+    class SearchFlightsView
+    class SelectSeatView
+    class MyBookingsView
+    class ProfileView
+
+    Main ..> AppContext : creates
+    Main ..> SceneNavigator : starts UI
+    Main ..> AirlineSystem : seeds demo data
+    AppContext --> AirlineSystem : configures listeners
+    SceneNavigator --> AirlineSystem : uses
+    SceneNavigator ..> LoginView : displays
+    SceneNavigator ..> SignupView : displays
+    SceneNavigator ..> PassengerView : displays
+    SceneNavigator ..> AdminView : displays
+    LoginView ..> LoginController : delegates actions
+    SignupView ..> SignupController : delegates actions
+    PassengerView ..> PassengerController : delegates navigation
+    SearchFlightsView ..> SearchFlightsController : delegates search
+    SelectSeatView ..> SelectSeatController : delegates booking
+    MyBookingsView ..> MyBookingsController : delegates booking actions
+    ProfileView ..> PassengerController : uses passenger context
+    AdminView ..> AdminController : delegates admin actions
+    LoginController ..> UserManager : authenticates
+    SignupController ..> UserManager : registers
+    PassengerController ..> SceneNavigator : navigates
+    PassengerController ..> AirlineSystem : accesses workflows
+    SearchFlightsController ..> AirlineSystem : searches flights and seats
+    SelectSeatController ..> AirlineSystem : books and prices
+    MyBookingsController ..> AirlineSystem : manages bookings, payment, tickets
+    AdminController ..> AirlineSystem : accesses managers
+```
+
+The diagrams are an architectural overview, not a generated API reference. The earlier domain diagram also omits some constructors, getters, setters, and small helper methods; it was not a complete list of every method in every class.
