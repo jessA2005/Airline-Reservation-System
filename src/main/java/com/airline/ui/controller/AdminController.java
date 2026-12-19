@@ -15,6 +15,7 @@ import com.airline.ui.util.Admin.AdminFlights;
 import com.airline.ui.util.Admin.AdminOverview;
 import com.airline.ui.util.Admin.AdminPayments;
 import com.airline.ui.util.Admin.AdminUsers;
+import com.airline.user.Admin;
 import com.airline.user.UserManager;
 import javafx.scene.layout.Pane;
 import java.util.ArrayList;
@@ -24,10 +25,12 @@ public class AdminController {
     private static final AirlineSystem system = AirlineSystem.getInstance();
     private static final List<Airport> airports = new ArrayList<>();
 
+    private final Admin admin;
     private final SceneNavigator navigator;
     private final Pane contentArea;
 
-    public AdminController(SceneNavigator navigator, Pane contentArea) {
+    public AdminController(Admin admin, SceneNavigator navigator, Pane contentArea) {
+        this.admin = admin;
         this.navigator = navigator;
         this.contentArea = contentArea;
     }
@@ -61,8 +64,8 @@ public class AdminController {
     }
 
     private static void addAirportIfMissing(Airport candidate) {
-        boolean alreadyPresent = airports.stream().anyMatch(airport ->
-                airport.getAirportCode().equalsIgnoreCase(candidate.getAirportCode()));
+        boolean alreadyPresent = airports.stream()
+                .anyMatch(airport -> airport.getAirportCode().equalsIgnoreCase(candidate.getAirportCode()));
         if (!alreadyPresent) {
             airports.add(candidate);
         }
@@ -70,18 +73,36 @@ public class AdminController {
 
     public void goTo(String page) {
         switch (page) {
-            case "Overview": contentArea.getChildren().setAll(new AdminOverview().getContentView()); break;
-            case "Flights":  contentArea.getChildren().setAll(new AdminFlights().getContentView()); break;
-            case "Airlines": contentArea.getChildren().setAll(new AdminAirlines().getContentView()); break;
-            case "Airports": contentArea.getChildren().setAll(new AdminAirports().getContentView()); break;
-            case "Users":    contentArea.getChildren().setAll(new AdminUsers().getContentView()); break;
-            case "Bookings": contentArea.getChildren().setAll(new AdminBookings().getContentView()); break;
-            case "Payments": contentArea.getChildren().setAll(new AdminPayments().getContentView()); break;
-            default: throw new IllegalArgumentException("Unknown admin page: " + page);
+            case "Overview":
+                contentArea.getChildren().setAll(new AdminOverview().getContentView());
+                break;
+            case "Flights":
+                contentArea.getChildren().setAll(new AdminFlights().getContentView());
+                break;
+            case "Airlines":
+                contentArea.getChildren().setAll(new AdminAirlines().getContentView());
+                break;
+            case "Airports":
+                contentArea.getChildren().setAll(new AdminAirports().getContentView());
+                break;
+            case "Users":
+                contentArea.getChildren().setAll(new AdminUsers().getContentView());
+                break;
+            case "Bookings":
+                contentArea.getChildren().setAll(new AdminBookings().getContentView());
+                break;
+            case "Payments":
+                contentArea.getChildren().setAll(new AdminPayments().getContentView());
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown admin page: " + page);
         }
     }
 
     public void logout() {
+        if (admin != null && admin.isLoggedIn()) {
+            admin.logout();
+        }
         navigator.showLogin();
     }
 }

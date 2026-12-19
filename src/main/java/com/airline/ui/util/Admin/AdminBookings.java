@@ -46,8 +46,8 @@ public class AdminBookings {
         statusFilter.setValue(ALL);
         statusFilter.getStyleClass().add("form-input");
         FilteredList<Booking> filtered = new FilteredList<>(bookings, b -> true);
-        statusFilter.valueProperty().addListener((obs, oldValue, value) ->
-                filtered.setPredicate(b -> ALL.equals(value) || pretty(b.getStatus()).equals(value)));
+        statusFilter.valueProperty().addListener((obs, oldValue, value) -> filtered
+                .setPredicate(b -> ALL.equals(value) || pretty(b.getStatus()).equals(value)));
 
         table = getBookingTable(filtered);
 
@@ -108,7 +108,8 @@ public class AdminBookings {
     }
 
     private String paymentStatusOf(Booking b) {
-        if (b.getPaymentId() == null) return "—";
+        if (b.getPaymentId() == null)
+            return "—";
         Payment payment = paymentManager.findPayment(b.getPaymentId());
         return payment == null ? "—" : pretty(payment.getPaymentStatus());
     }
@@ -119,7 +120,8 @@ public class AdminBookings {
                 ButtonType.YES, ButtonType.NO);
         styled(confirm);
         confirm.setHeaderText(null);
-        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES)
+            return;
 
         try {
             manager.cancelBooking(selected.getBookingId());
@@ -135,8 +137,7 @@ public class AdminBookings {
 
     private void showTicket(Booking b) {
         Flight f = b.getFlight();
-        String text =
-                "Passenger:   " + b.getPassenger().getName()
+        String text = "Passenger:   " + b.getPassenger().getName()
                 + "\nPassport:    " + b.getPassportNumber()
                 + "\nFlight:      " + f.getFlightId()
                 + "\nFrom:        " + f.getOrigin().getName() + " (" + f.getOrigin().getAirportCode() + ")"
@@ -165,7 +166,8 @@ public class AdminBookings {
     private String pretty(Enum<?> value) {
         StringBuilder sb = new StringBuilder();
         for (String word : value.name().split("_")) {
-            if (sb.length() > 0) sb.append(' ');
+            if (sb.length() > 0)
+                sb.append(' ');
             sb.append(word.charAt(0)).append(word.substring(1).toLowerCase());
         }
         return sb.toString();
@@ -213,12 +215,17 @@ public class AdminBookings {
     private String pillClass(String text) {
         switch (text) {
             case "Confirmed":
-            case "Successful": return "pill-green";
-            case "Pending":    return "pill-amber";
+            case "Successful":
+                return "pill-green";
+            case "Pending":
+                return "pill-amber";
             case "Cancelled":
-            case "Failed":     return "pill-red";
-            case "Refunded":   return "pill-blue";
-            default:           return "pill-gray";
+            case "Failed":
+                return "pill-red";
+            case "Refunded":
+                return "pill-blue";
+            default:
+                return "pill-gray";
         }
     }
 }

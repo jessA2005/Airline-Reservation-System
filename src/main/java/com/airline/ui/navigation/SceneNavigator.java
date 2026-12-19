@@ -4,6 +4,7 @@ import com.airline.system.AirlineSystem;
 import com.airline.ui.*;
 import com.airline.ui.passenger.PassengerView;
 import com.airline.ui.util.Admin.AdminView;
+import com.airline.user.Admin;
 import com.airline.user.Passenger;
 import javafx.stage.Stage;
 
@@ -37,8 +38,8 @@ public class SceneNavigator {
         stage.setScene(passengerView.getScene());
     }
 
-    public void showAdmin() {
-        AdminView adminView = new AdminView(this);
+    public void showAdmin(Admin admin) {
+        AdminView adminView = new AdminView(admin, this);
         stage.setScene(adminView.getScene());
     }
 }

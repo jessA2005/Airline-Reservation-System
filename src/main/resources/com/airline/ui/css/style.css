@@ -20,11 +20,10 @@
     -fx-padding: 44px 56px;
 }
 
-.welcomelabel{
+.welcomelabel {
 
     -fx-font-size: 24px;
     -fx-font-weight: bold
-
 }
 
 .input-field {
@@ -35,7 +34,7 @@
     -fx-padding: 10 12 10 12;
     -fx-font-size: 13px;
     -fx-text-fill: #111827;
-    -fx-prompt-text-fill: #9ca3af;  
+    -fx-prompt-text-fill: #9ca3af;
 }
 
 .input-field:focused {
@@ -72,7 +71,7 @@
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #ffffff;
-    -fx-text-alignment: center; 
+    -fx-text-alignment: center;
     -fx-alignment: center;
     -fx-line-spacing: 3px;
 }
@@ -158,11 +157,13 @@
     -fx-text-fill: #2563eb;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.08), 4, 0, 0, 1);
 }
+
 .content-pane {
     -fx-background-color: #f3f6fa;
     -fx-padding: 30px 35px;
     -fx-font-family: "Segoe UI";
 }
+
 .passenger-sidepanel {
     -fx-background-color: #0e223d;
     -fx-pref-width: 240px;
@@ -171,6 +172,7 @@
     -fx-padding: 25px 15px 20px 15px;
     -fx-spacing: 8px;
 }
+
 .menu-label {
     -fx-text-fill: #7c8ea6;
     -fx-font-size: 12px;
@@ -224,6 +226,7 @@
     -fx-alignment: TOP_LEFT;
     -fx-font-family: "Segoe UI";
 }
+
 .hello-title {
     -fx-text-fill: #0f172a;
     -fx-font-size: 28px;
@@ -288,6 +291,7 @@
 .btn-secondary:hover {
     -fx-background-color: #f8fafc;
 }
+
 .section-title {
     -fx-text-fill: #0f172a;
     -fx-font-size: 18px;
@@ -305,7 +309,7 @@
     -fx-border-color: transparent;
 }
 
-.flight-scroll > .viewport {
+.flight-scroll>.viewport {
     -fx-background-color: transparent;
 }
 
@@ -356,6 +360,7 @@
     -fx-background-color: #1d63dc;
     -fx-text-fill: #ffffff;
 }
+
 .profile-card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 12px;
@@ -417,6 +422,7 @@
     -fx-text-fill: #334155;
     -fx-font-size: 13px;
 }
+
 .stat-card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 12px;
@@ -463,10 +469,12 @@
     -fx-padding: 8px 14px;
     -fx-cursor: hand;
 }
+
 .btn-cancel-booking:hover {
     -fx-background-color: #dc2626;
     -fx-text-fill: #ffffff;
 }
+
 .contentpanel {
     -fx-background-color: #f3f6fa;
     -fx-font-family: "Segoe UI";
@@ -530,6 +538,7 @@
     -fx-background-radius: 20px;
     -fx-padding: 3px 10px;
 }
+
 .loyalty-card {
     -fx-background-color: linear-gradient(to right, #0b2358, #1240a8);
     -fx-background-radius: 14px;
@@ -574,12 +583,12 @@
     -fx-max-height: 10px;
 }
 
-.loyalty-progress > .track {
+.loyalty-progress>.track {
     -fx-background-color: rgba(255, 255, 255, 0.22);
     -fx-background-radius: 10px;
 }
 
-.loyalty-progress > .bar {
+.loyalty-progress>.bar {
     -fx-background-color: #38bdf8;
     -fx-background-radius: 10px;
     -fx-background-insets: 0;
@@ -595,13 +604,16 @@
 }
 
 .adminSidePanel {
-    -fx-background-color: linear-gradient(to bottom, #0d254c, #173f7d);
-    -fx-padding: 24px 16px 20px 16px;
-    -fx-spacing: 18px;
+    -fx-background-color: #0e223d;
+    -fx-pref-width: 240px;
+    -fx-min-width: 240px;
+    -fx-max-width: 240px;
+    -fx-padding: 25px 15px 20px 15px;
+    -fx-spacing: 8px;
 }
 
 .logo-box {
-    -fx-padding: 4px 8px 18px 8px;
+    -fx-padding: 0 8px 14px 8px;
     -fx-alignment: center-left;
 }
 
@@ -611,40 +623,40 @@
 
 .logo-text {
     -fx-text-fill: #ffffff;
-    -fx-font-size: 19px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
 .menu-title {
-    -fx-text-fill: #94a9c7;
-    -fx-font-size: 11px;
+    -fx-text-fill: #7c8ea6;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-padding: 8px 10px 2px 10px;
+    -fx-padding: 0 0 6px 12px;
 }
 
 .menu-item {
     -fx-background-color: transparent;
     -fx-background-radius: 8px;
     -fx-text-fill: #cbd5e1;
-    -fx-font-size: 13px;
-    -fx-alignment: center-left;
-    -fx-padding: 10px 12px;
+    -fx-font-size: 14px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10px 14px;
     -fx-cursor: hand;
 }
 
 .menu-item:hover {
-    -fx-background-color: rgba(255, 255, 255, 0.09);
+    -fx-background-color: rgba(255, 255, 255, 0.08);
     -fx-text-fill: #ffffff;
 }
 
 .menu-item:selected {
-    -fx-background-color: #2563eb;
+    -fx-background-color: #1d63dc;
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
 }
 
 .adminSidePanel .avatar-circle {
-    -fx-fill: #2563eb;
+    -fx-fill: #1d63dc;
     -fx-stroke: rgba(255, 255, 255, 0.24);
     -fx-stroke-width: 1px;
 }
@@ -686,20 +698,20 @@
 
 .main-content {
     -fx-background-color: #f3f6fa;
-    -fx-padding: 30px 34px;
+    -fx-padding: 30px 35px;
     -fx-spacing: 20px;
     -fx-font-family: "Segoe UI";
 }
 
 .content-title {
     -fx-text-fill: #0f172a;
-    -fx-font-size: 25px;
+    -fx-font-size: 28px;
     -fx-font-weight: bold;
 }
 
 .content-description {
     -fx-text-fill: #64748b;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
 }
 
 .section-title {
@@ -941,4 +953,49 @@
 .pill-gray {
     -fx-background-color: #e2e8f0;
     -fx-text-fill: #475569;
+}
+
+.payment-shell {
+    -fx-background-color: #f3f6fa;
+    -fx-font-family: "Segoe UI";
+}
+
+.payment-header {
+    -fx-background-color: linear-gradient(to right, #0d254c, #173f7d);
+    -fx-padding: 20px 24px;
+}
+
+.payment-header-title {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.payment-header-subtitle {
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 12px;
+}
+
+.payment-amount-label {
+    -fx-text-fill: #94a9c7;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.payment-amount-value {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.payment-body {
+    -fx-background-color: #f3f6fa;
+}
+
+.payment-summary-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 10px;
+    -fx-padding: 14px 16px;
 }
