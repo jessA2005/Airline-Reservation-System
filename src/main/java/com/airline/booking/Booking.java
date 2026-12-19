@@ -126,17 +126,6 @@ public class Booking {
         return other != null && passenger.getPassportNumber().equals(other.getPassportNumber());
     }
 
-    /** remove after render booking fields UI. */
-    @Deprecated
-    public void displayInfo() {
-        System.out.println("Booking ID: " + bookingId);
-        System.out.println("Passenger: " + passenger.getPassportNumber());
-        System.out.println("Flight: " + flight.getFlightId());
-        System.out.println("Seat: " + seat.getSeatNumber() + " (" + seat.getSeatClass() + ")");
-        System.out.println("Status: " + status);
-        System.out.println("Total: " + totalAmount);
-    }
-
     @Override
     public String toString() {
         return flight.getFlightId() + " | Seat " + seat.getSeatNumber() + " (" + seat.getSeatClass() + ") | "

@@ -11,6 +11,7 @@ import java.util.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.Text;
 
 public class SelectSeatView {
 
@@ -49,21 +50,28 @@ public class SelectSeatView {
         card.setMaxWidth(760);
 
         double discount = controller.getDiscountRate();
-        double economyFare = controller.calculateCabinPrice(SeatClass.ECONOMY);
-        double businessFare = controller.calculateCabinPrice(SeatClass.BUSINESS);
-        double firstFare = controller.calculateCabinPrice(SeatClass.FIRST_CLASS);
+        boolean hasDiscount = discount > 0;
 
         Label step1Label = new Label("1. Choose a cabin");
         step1Label.getStyleClass().add("detail-label");
 
         Label economyBadge = createSelectedBadge();
-        VBox economyCard = createCabinCard("Economy", economyFare, "Standard seat", economyBadge);
+        VBox economyCard = createCabinCard("Economy",
+                controller.calculateOriginalCabinPrice(SeatClass.ECONOMY),
+                controller.calculateCabinPrice(SeatClass.ECONOMY),
+                hasDiscount, "Standard seat", economyBadge);
 
         Label businessBadge = createSelectedBadge();
-        VBox businessCard = createCabinCard("Business", businessFare, "Extra legroom", businessBadge);
+        VBox businessCard = createCabinCard("Business",
+                controller.calculateOriginalCabinPrice(SeatClass.BUSINESS),
+                controller.calculateCabinPrice(SeatClass.BUSINESS),
+                hasDiscount, "Extra legroom", businessBadge);
 
         Label firstBadge = createSelectedBadge();
-        VBox firstCard = createCabinCard("First Class", firstFare, "Priority & lounge", firstBadge);
+        VBox firstCard = createCabinCard("First Class",
+                controller.calculateOriginalCabinPrice(SeatClass.FIRST_CLASS),
+                controller.calculateCabinPrice(SeatClass.FIRST_CLASS),
+                hasDiscount, "Priority & lounge", firstBadge);
 
         HBox cabinRow = new HBox(14, economyCard, businessCard, firstCard);
         VBox cabinSection = new VBox(10, step1Label, cabinRow);
@@ -81,16 +89,25 @@ public class SelectSeatView {
         Region divider = new Region();
         divider.getStyleClass().add("profile-divider");
 
-        String totalTitle = discount > 0
-                ? "Total (" + (int) (discount * 100) + "% off)"
+        String totalTitle = hasDiscount
+                ? "Total (" + (int) Math.round(discount * 100) + "% off)"
                 : "Total";
         Label totalLabel = new Label(totalTitle);
         totalLabel.getStyleClass().add("detail-label");
 
+        Text originalTotalValue = new Text();
+        originalTotalValue.getStyleClass().add("cabin-price-original");
+        originalTotalValue.setStrikethrough(true);
+        originalTotalValue.setVisible(hasDiscount);
+        originalTotalValue.setManaged(hasDiscount);
+
         Label totalValue = new Label();
         totalValue.getStyleClass().add("cabin-price");
 
-        VBox totalBox = new VBox(2, totalLabel, totalValue);
+        HBox totalPriceRow = new HBox(8, originalTotalValue, totalValue);
+        totalPriceRow.setAlignment(Pos.BASELINE_LEFT);
+
+        VBox totalBox = new VBox(2, totalLabel, totalPriceRow);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -106,14 +123,14 @@ public class SelectSeatView {
         List<Label> allBadges = List.of(economyBadge, businessBadge, firstBadge);
 
         economyCard.setOnMouseClicked(e -> selectCabin(SeatClass.ECONOMY, economyCard, economyBadge,
-                allCards, allBadges, seatCombo, totalValue, continueButton));
+                allCards, allBadges, seatCombo, originalTotalValue, totalValue, continueButton));
         businessCard.setOnMouseClicked(e -> selectCabin(SeatClass.BUSINESS, businessCard, businessBadge,
-                allCards, allBadges, seatCombo, totalValue, continueButton));
+                allCards, allBadges, seatCombo, originalTotalValue, totalValue, continueButton));
         firstCard.setOnMouseClicked(e -> selectCabin(SeatClass.FIRST_CLASS, firstCard, firstBadge,
-                allCards, allBadges, seatCombo, totalValue, continueButton));
+                allCards, allBadges, seatCombo, originalTotalValue, totalValue, continueButton));
 
         selectCabin(SeatClass.ECONOMY, economyCard, economyBadge,
-                allCards, allBadges, seatCombo, totalValue, continueButton);
+                allCards, allBadges, seatCombo, originalTotalValue, totalValue, continueButton);
 
         card.getChildren().addAll(cabinSection, seatSection, divider, footerRow);
         contentPanel.getChildren().addAll(backButton, headerBox, card);
@@ -127,7 +144,8 @@ public class SelectSeatView {
         return badge;
     }
 
-    private VBox createCabinCard(String name, double price, String description, Label badge) {
+    private VBox createCabinCard(String name, double originalPrice, double finalPrice,
+            boolean hasDiscount, String description, Label badge) {
         VBox card = new VBox(6);
         card.getStyleClass().add("cabin-card");
         card.setPrefWidth(180);
@@ -142,19 +160,30 @@ public class SelectSeatView {
         HBox topRow = new HBox(lblName, spacer, badge);
         topRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label lblPrice = new Label(String.format(Locale.US, "$%.2f", price));
+        Label lblPrice = new Label(String.format(Locale.US, "$%.2f", finalPrice));
         lblPrice.getStyleClass().add("cabin-price");
+
+        HBox priceRow = new HBox(8);
+        priceRow.setAlignment(Pos.BASELINE_LEFT);
+        if (hasDiscount) {
+            Text lblOriginal = new Text(String.format(Locale.US, "$%.2f", originalPrice));
+            lblOriginal.getStyleClass().add("cabin-price-original");
+            lblOriginal.setStrikethrough(true);
+            priceRow.getChildren().addAll(lblOriginal, lblPrice);
+        } else {
+            priceRow.getChildren().add(lblPrice);
+        }
 
         Label lblDesc = new Label(description);
         lblDesc.getStyleClass().add("cabin-desc");
 
-        card.getChildren().addAll(topRow, lblPrice, lblDesc);
+        card.getChildren().addAll(topRow, priceRow, lblDesc);
         return card;
     }
 
     private void selectCabin(SeatClass seatClass, VBox activeCard, Label activeBadge,
             List<VBox> allCards, List<Label> allBadges,
-            ComboBox<Seat> seatCombo, Label totalValue, Button continueButton) {
+            ComboBox<Seat> seatCombo, Text originalTotalValue, Label totalValue, Button continueButton) {
         for (VBox c : allCards) {
             c.getStyleClass().remove("cabin-card-selected");
         }
@@ -164,7 +193,9 @@ public class SelectSeatView {
 
         activeCard.getStyleClass().add("cabin-card-selected");
         activeBadge.setVisible(true);
+        double originalPrice = controller.calculateOriginalCabinPrice(seatClass);
         double price = controller.calculateCabinPrice(seatClass);
+        originalTotalValue.setText(String.format(Locale.US, "$%.2f", originalPrice));
         totalValue.setText(String.format(Locale.US, "$%.2f", price));
 
         List<Seat> filtered = controller.getAvailableSeatsForCabin(seatClass);
