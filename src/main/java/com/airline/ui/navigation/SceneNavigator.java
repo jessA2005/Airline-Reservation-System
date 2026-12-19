@@ -5,6 +5,7 @@ import com.airline.ui.*;
 import com.airline.ui.passenger.PassengerView;
 import com.airline.ui.util.Admin.AdminView;
 import com.airline.user.Passenger;
+import com.airline.user.Admin;
 import javafx.stage.Stage;
 
 public class SceneNavigator {
@@ -37,8 +38,11 @@ public class SceneNavigator {
         stage.setScene(passengerView.getScene());
     }
 
-    public void showAdmin() {
-        AdminView adminView = new AdminView(this);
+    public void showAdmin(Admin admin) {
+        if (admin == null) {
+            throw new IllegalArgumentException("Authenticated admin is required.");
+        }
+        AdminView adminView = new AdminView(this, admin);
         stage.setScene(adminView.getScene());
     }
 }

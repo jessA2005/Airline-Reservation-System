@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.util.StringConverter;
 
 public class SearchFlightsView {
     private final Passenger passenger;
@@ -17,6 +18,7 @@ public class SearchFlightsView {
 
     private final VBox flightsList = new VBox(12);
     private final Label countLabel = new Label();
+    private List<Flight> displayedFlights = List.of();
     private ComboBox<Airport> fromCombo;
     private ComboBox<Airport> toCombo;
     private DatePicker datePicker;
@@ -46,11 +48,13 @@ public class SearchFlightsView {
         fromCombo.setPromptText("Any origin");
         fromCombo.getStyleClass().add("search-input");
         fromCombo.setMaxWidth(Double.MAX_VALUE);
+        fromCombo.setConverter(airportConverter());
 
         toCombo = new ComboBox<>();
         toCombo.setPromptText("Any destination");
         toCombo.getStyleClass().add("search-input");
         toCombo.setMaxWidth(Double.MAX_VALUE);
+        toCombo.setConverter(airportConverter());
 
         datePicker = new DatePicker();
         datePicker.setPromptText("Any date");
@@ -75,7 +79,11 @@ public class SearchFlightsView {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
         countLabel.getStyleClass().add("section-count");
-        listHeader.getChildren().addAll(availableLabel, headerSpacer, countLabel);
+        Button sortByPriceButton = new Button("Price: Low to High");
+        sortByPriceButton.getStyleClass().add("btn-secondary");
+        sortByPriceButton.setOnAction(event -> updateFlights(
+                controller.sortFlightsByPrice(displayedFlights)));
+        listHeader.getChildren().addAll(availableLabel, headerSpacer, sortByPriceButton, countLabel);
 
         flightsList.setPadding(new Insets(4, 4, 12, 4));
         ScrollPane scrollPane = new ScrollPane(flightsList);
@@ -87,15 +95,15 @@ public class SearchFlightsView {
         fromCombo.getItems().setAll(airports);
         toCombo.getItems().setAll(airports);
 
-        searchButton.setOnAction(event -> renderFlights(
+        searchButton.setOnAction(event -> updateFlights(
                 controller.filterFlights(fromCombo.getValue(), toCombo.getValue(), datePicker.getValue())));
         clearButton.setOnAction(event -> {
             fromCombo.setValue(null);
             toCombo.setValue(null);
             datePicker.setValue(null);
-            renderFlights(controller.getAllFlights());
+            updateFlights(controller.getAllFlights());
         });
-        renderFlights(controller.getAllFlights());
+        updateFlights(controller.getAllFlights());
 
         contentPanel.getChildren().addAll(headerBox, searchCard, listHeader, scrollPane);
         return contentPanel;
@@ -111,6 +119,24 @@ public class SearchFlightsView {
         return box;
     }
 
+    private StringConverter<Airport> airportConverter() {
+        return new StringConverter<>() {
+            @Override
+            public String toString(Airport airport) {
+                if (airport == null) {
+                    return "";
+                }
+                return airport.getCity() + ", " + airport.getCountry()
+                        + " (" + airport.getAirportCode() + ")";
+            }
+
+            @Override
+            public Airport fromString(String value) {
+                return null;
+            }
+        };
+    }
+
     private void renderFlights(List<Flight> flights) {
         flightsList.getChildren().clear();
         countLabel.setText(flights.size() + (flights.size() == 1 ? " flight found" : " flights found"));
@@ -121,6 +147,11 @@ public class SearchFlightsView {
             return;
         }
         flights.forEach(flight -> flightsList.getChildren().add(createFlightCard(flight)));
+    }
+
+    private void updateFlights(List<Flight> flights) {
+        displayedFlights = List.copyOf(flights);
+        renderFlights(displayedFlights);
     }
 
     private HBox createFlightCard(Flight flight) {

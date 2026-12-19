@@ -103,7 +103,10 @@ Controllers call application services; services coordinate domain objects and us
 ## Important domain rules
 
 - New accounts are validated by backend classes/managers; passwords are hashed with BCrypt and are not stored as plain text.
+- Airport codes are stored as uppercase three-letter codes; cities and countries are trimmed, spacing/casing normalized, and validated as place names. Common country aliases (such as `egy` and `Egypt`) resolve to one canonical name. Route searches ignore case and repeated whitespace, and airport filters display `City, Country (CODE)`.
 - Only future flights can be added/booked; passenger search also hides flights whose departure time has passed.
+- New flights added by admins or demo seeding go through `AirlineSystem.addFlight`, which also creates 26 available seats: 24 economy, one business, and one first-class seat. This is the current default layout because the project does not yet model aircraft types or capacities.
+- Removing an airport marks every flight that uses it as `CANCELLED`; active bookings and valid tickets are cancelled, seats are released, refunds are attempted where supported, and cancelled flights are hidden from passenger search.
 - Seats belong to a flight and can only be reserved once at a time.
 - Creating a booking reserves a seat and creates a pending booking. Payment confirmation is a separate step.
 - Tickets are issued only after successful payment and confirmation.
@@ -206,8 +209,15 @@ classDiagram
     class FrequentFlyerPassenger
     class Flight {
         <<abstract>>
+        +getStatus() FlightStatus
+        +cancel() void
         +calculatePrice() double
         +compareTo(Flight) int
+    }
+    class FlightStatus {
+        <<enumeration>>
+        SCHEDULED
+        CANCELLED
     }
     class DomesticFlight
     class InternationalFlight
@@ -238,6 +248,7 @@ classDiagram
     Passenger <|-- FrequentFlyerPassenger
     Flight <|-- DomesticFlight
     Flight <|-- InternationalFlight
+    Flight --> FlightStatus : current state
     Flight ..|> Comparable : implements
     FlightManager --> Flight : manages and sorts
     BookingManager --> Booking : creates and manages
@@ -255,9 +266,11 @@ classDiagram
     classDef model fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
     classDef service fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
     classDef contract fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#172033
+    classDef state fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#172033
     cssClass "User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Flight,DomesticFlight,InternationalFlight,Booking,Payment,Ticket,CreditCardPayment,DigitalWalletPayment" model
     cssClass "FlightManager,BookingManager,PaymentManager,TicketManager" service
     cssClass "Comparable,PaymentMethod,Refundable" contract
+    cssClass "FlightStatus" state
 ```
 
 `FlightManager.sortFlights` is generic: `<T extends Comparable<T>>`. `Flight` implements `Comparable<Flight>` by comparing calculated prices, and the passenger search screen now calls this method from its **Price: Low to High** action.
@@ -363,6 +376,9 @@ classDiagram
         #Airport destination
         -LocalDateTime departureTime
         -LocalDateTime arrivalTime
+        -FlightStatus status
+        +cancel() void
+        +getStatus() FlightStatus
         +calculatePrice() double
         +getDepartureTime() LocalDateTime
         +getArrivalTime() LocalDateTime
@@ -385,6 +401,12 @@ classDiagram
         +calculatePrice() double
         +getInternationalTax() double
         +getVisaRequirements() String
+    }
+
+    class FlightStatus {
+        <<enumeration>>
+        SCHEDULED
+        CANCELLED
     }
 
     class AirlineManager {
@@ -442,6 +464,7 @@ classDiagram
     Flight ..|> Comparable : implements
     Flight --> Airport : origin
     Flight --> Airport : destination
+    Flight --> FlightStatus
     AirlineManager --> AirlineRepository : uses
     AirlineRepository <|.. InMemoryAirlineRepository
     AirlineManager o-- Airline : manages
@@ -463,6 +486,7 @@ classDiagram
 
     class SeatManager {
         -Map seats
+        +initializeStandardSeatInventory(Flight) void
         +addSeat(Flight, Seat) void
         +getSeats(Flight) List~Seat~
         +getAvailableSeats(Flight) List~Seat~
@@ -689,6 +713,8 @@ classDiagram
         -PaymentManager paymentManager
         -List~BookingEventListener~ listeners
         +getInstance() AirlineSystem
+        +addFlight(Flight) void
+        +cancelFlightsUsingAirport(Airport) int
         +bookSeat(Passenger, Flight, String) Booking
         +payAndConfirm(String, PaymentMethod) Ticket
         +cancelBooking(Passenger, String) boolean
@@ -737,7 +763,7 @@ classDiagram
     cssClass "UserManager,AirlineManager,FlightManager,SeatManager,BookingManager,PaymentManager,TicketManager,AirlineSystem,AppContext,LoyaltyPointsListener" service
     cssClass "UserRepository,AirlineRepository,FlightRepository,FlightFilter,Comparable,BookingRepository,PricingStrategy,PaymentRepository,PaymentMethod,Refundable,RefundPolicy,TicketRepository,BookingEventListener" contract
     cssClass "InMemoryUserRepository,InMemoryAirlineRepository,InMemoryFlightRepository,InMemoryBookingRepository,InMemoryPaymentRepository,InMemoryTicketRepository" storage
-    cssClass "SeatClass,BookingStatus,PaymentStatus,TicketStatus" state
+    cssClass "SeatClass,BookingStatus,PaymentStatus,TicketStatus,FlightStatus" state
     cssClass "InvalidBookingException,SeatUnavailableException" error
 ```
 
@@ -767,7 +793,7 @@ classDiagram
         +showLogin() void
         +showSignup() void
         +showPassenger(Passenger) void
-        +showAdmin() void
+        +showAdmin(Admin) void
     }
 
     class LoginController {
@@ -822,6 +848,8 @@ classDiagram
         +getBookingManager() BookingManager
         +getPaymentManager() PaymentManager
         +getAirports() List~Airport~
+        +addFlight(Flight) void
+        +removeAirport(Airport) int
         +goTo(String) void
         +logout() void
     }
@@ -865,6 +893,7 @@ classDiagram
     AdminController ..> AdminFlights : displays page
     AdminController ..> AdminAirlines : displays page
     AdminController ..> AdminAirports : displays page
+    AdminAirports ..> AdminController : removes airport
     AdminController ..> AdminUsers : displays page
     AdminController ..> AdminBookings : displays page
     AdminController ..> AdminPayments : displays page
@@ -876,7 +905,8 @@ classDiagram
     SearchFlightsController ..> FlightManager : generic fare sort
     SelectSeatController ..> AirlineSystem : books and prices
     MyBookingsController ..> AirlineSystem : manages bookings, payment, tickets
-    AdminController ..> AirlineSystem : accesses managers
+    AdminController ..> AirlineSystem : adds flights and accesses managers
+    AdminController ..> AirlineSystem : cancels flights affected by airport removal
 
     classDef app fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#172033
     classDef controller fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033

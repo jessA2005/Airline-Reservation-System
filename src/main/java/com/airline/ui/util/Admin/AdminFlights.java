@@ -51,18 +51,28 @@ public class AdminFlights {
 
         table = getFlightTable();
 
-        Button removeButton = new Button("Remove flight");
-        removeButton.getStyleClass().add("danger-button");
-        removeButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
-        removeButton.setOnAction(e -> {
+        Button cancelButton = new Button("Cancel flight");
+        cancelButton.getStyleClass().add("danger-button");
+        cancelButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        cancelButton.setOnAction(e -> {
             Flight selected = table.getSelectionModel().getSelectedItem();
-            manager.removeFlight(selected.getFlightId());
-            flights.remove(selected);
+            if (selected == null || selected.getStatus() == com.airline.flight.FlightStatus.CANCELLED) return;
+            Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Cancel flight " + selected.getFlightId() + "? Active bookings and tickets will also be cancelled.",
+                    ButtonType.CANCEL, ButtonType.OK);
+            confirmation.setHeaderText("Cancel flight");
+            if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+            try {
+                AdminController.cancelFlight(selected.getFlightId());
+                table.refresh();
+            } catch (Exception exception) {
+                new Alert(Alert.AlertType.ERROR, exception.getMessage()).showAndWait();
+            }
         });
 
         Region cardSpacer = new Region();
         HBox.setHgrow(cardSpacer, Priority.ALWAYS);
-        HBox cardHeader = new HBox(tableTitle, cardSpacer, removeButton);
+        HBox cardHeader = new HBox(tableTitle, cardSpacer, cancelButton);
         cardHeader.setAlignment(Pos.CENTER_LEFT);
 
         VBox flightsCard = new VBox(14, cardHeader, table);
@@ -87,6 +97,7 @@ public class AdminFlights {
                 textColumn("Route", f -> f.getOrigin().getAirportCode() + "  →  " + f.getDestination().getAirportCode(), 120),
                 textColumn("Departure", f -> f.getDepartureTime() == null ? "—" : DEPARTURE_FMT.format(f.getDepartureTime()), 160),
                 textColumn("Type", this::typeOf, 110),
+                textColumn("Status", f -> f.getStatus().toString(), 100),
                 textColumn("Base fare", f -> money(f.getBasePrice()), 100),
                 textColumn("Tax", f -> money(taxOf(f)), 90),
                 textColumn("Economy price", f -> money(f.calculatePrice()), 120));
@@ -235,7 +246,7 @@ public class AdminFlights {
 
         dialog.showAndWait().ifPresent(flight -> {
             try {
-                manager.addFlight(flight);
+                AdminController.addFlight(flight);
                 flights.add(flight);
             } catch (IllegalArgumentException exception) {
                 new Alert(Alert.AlertType.ERROR, exception.getMessage()).showAndWait();

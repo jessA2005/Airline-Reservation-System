@@ -2,14 +2,15 @@ package com.airline.flight.filter;
 
 import com.airline.flight.Airport;
 import com.airline.flight.Flight;
+import com.airline.flight.LocationNormalizer;
 
 public class RouteFlightFilter implements FlightFilter {
     private final String from;
     private final String to;
 
     public RouteFlightFilter(String from, String to) {
-        this.from = (from == null) ? null : from.trim();
-        this.to = (to == null) ? null : to.trim();
+        this.from = LocationNormalizer.normalizeSearchText(from);
+        this.to = LocationNormalizer.normalizeSearchText(to);
     }
 
     @Override
@@ -22,10 +23,10 @@ public class RouteFlightFilter implements FlightFilter {
         if (origin == null || destination == null) {
             return false;
         }
-        boolean originMatches = from.equalsIgnoreCase(origin.getAirportCode())
-                || from.equalsIgnoreCase(origin.getCity());
-        boolean destinationMatches = to.equalsIgnoreCase(destination.getAirportCode())
-                || to.equalsIgnoreCase(destination.getCity());
+        boolean originMatches = from.equals(LocationNormalizer.normalizeSearchText(origin.getAirportCode()))
+                || from.equals(LocationNormalizer.normalizeSearchText(origin.getCity()));
+        boolean destinationMatches = to.equals(LocationNormalizer.normalizeSearchText(destination.getAirportCode()))
+                || to.equals(LocationNormalizer.normalizeSearchText(destination.getCity()));
         return originMatches && destinationMatches;
     }
 }

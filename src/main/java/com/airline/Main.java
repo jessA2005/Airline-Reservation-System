@@ -1,7 +1,5 @@
 package com.airline;
 
-import com.airline.booking.Seat;
-import com.airline.booking.SeatClass;
 import com.airline.flight.Airport;
 import com.airline.flight.DomesticFlight;
 import com.airline.flight.Flight;
@@ -77,12 +75,6 @@ public class Main extends Application {
     }
 
     private void addDemoFlight(AirlineSystem system, Flight flight) {
-        system.getFlightManager().addFlight(flight);
-        for (int row = 1; row <= 12; row++) {
-            system.getSeatManager().addSeat(flight, new Seat(row + "A", SeatClass.ECONOMY));
-            system.getSeatManager().addSeat(flight, new Seat(row + "B", SeatClass.ECONOMY));
-        }
-        system.getSeatManager().addSeat(flight, new Seat("1C", SeatClass.BUSINESS));
-        system.getSeatManager().addSeat(flight, new Seat("1D", SeatClass.FIRST_CLASS));
+        system.addFlight(flight);
     }
 }

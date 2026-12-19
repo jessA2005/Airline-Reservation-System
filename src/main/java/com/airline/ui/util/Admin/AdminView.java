@@ -2,6 +2,7 @@ package com.airline.ui.util.Admin;
 
 import com.airline.ui.controller.AdminController;
 import com.airline.ui.navigation.SceneNavigator;
+import com.airline.user.Admin;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -12,10 +13,15 @@ import javafx.scene.shape.Circle;
 
 public class AdminView {
     private final SceneNavigator navigator;
+    private final Admin admin;
     private AdminController controller;
 
-    public AdminView(SceneNavigator navigator) {
+    public AdminView(SceneNavigator navigator, Admin admin) {
         this.navigator = navigator;
+        if (admin == null) {
+            throw new IllegalArgumentException("Authenticated admin is required.");
+        }
+        this.admin = admin;
     }
 
     public Scene getScene() {
@@ -29,7 +35,7 @@ public class AdminView {
         VBox contentBox = new VBox();
         contentBox.getStyleClass().add("main-content");
 
-        controller = new AdminController(navigator, contentBox);
+        controller = new AdminController(navigator, contentBox, admin);
 
         VBox sidebar = getSideBar();
         controller.goTo("Overview"); // first page shown

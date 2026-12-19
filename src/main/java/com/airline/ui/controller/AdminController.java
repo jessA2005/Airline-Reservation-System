@@ -1,10 +1,13 @@
 package com.airline.ui.controller;
 
 import com.airline.booking.BookingManager;
+import com.airline.booking.exception.BookNotFoundException;
+import com.airline.booking.exception.InvalidBookingException;
 import com.airline.flight.AirlineManager;
 import com.airline.flight.Airport;
 import com.airline.flight.Flight;
 import com.airline.flight.FlightManager;
+import com.airline.flight.FlightStatus;
 import com.airline.payment.PaymentManager;
 import com.airline.system.AirlineSystem;
 import com.airline.ui.navigation.SceneNavigator;
@@ -15,6 +18,7 @@ import com.airline.ui.util.Admin.AdminFlights;
 import com.airline.ui.util.Admin.AdminOverview;
 import com.airline.ui.util.Admin.AdminPayments;
 import com.airline.ui.util.Admin.AdminUsers;
+import com.airline.user.Admin;
 import com.airline.user.UserManager;
 import javafx.scene.layout.Pane;
 import java.util.ArrayList;
@@ -26,14 +30,28 @@ public class AdminController {
 
     private final SceneNavigator navigator;
     private final Pane contentArea;
+    private final Admin admin;
 
-    public AdminController(SceneNavigator navigator, Pane contentArea) {
+    public AdminController(SceneNavigator navigator, Pane contentArea, Admin admin) {
+        if (navigator == null || contentArea == null || admin == null) {
+            throw new IllegalArgumentException("Navigator, content area, and authenticated admin are required.");
+        }
         this.navigator = navigator;
         this.contentArea = contentArea;
+        this.admin = admin;
     }
 
     public static FlightManager getFlightManager() {
         return system.getFlightManager();
+    }
+
+    public static void addFlight(Flight flight) {
+        system.addFlight(flight);
+    }
+
+    public static void cancelFlight(String flightId)
+            throws BookNotFoundException, InvalidBookingException {
+        system.cancelFlight(flightId);
     }
 
     public static AirlineManager getAirlineManager() {
@@ -54,10 +72,23 @@ public class AdminController {
 
     public static List<Airport> getAirports() {
         for (Flight flight : system.getFlightManager().getAllFlights()) {
+            if (flight.getStatus() == FlightStatus.CANCELLED) {
+                continue;
+            }
             addAirportIfMissing(flight.getOrigin());
             addAirportIfMissing(flight.getDestination());
         }
         return airports;
+    }
+
+    public static int removeAirport(Airport airport)
+            throws BookNotFoundException, InvalidBookingException {
+        if (airport == null) {
+            throw new IllegalArgumentException("Airport cannot be null.");
+        }
+        int cancelledFlights = system.cancelFlightsUsingAirport(airport);
+        airports.removeIf(existing -> existing.getAirportCode().equalsIgnoreCase(airport.getAirportCode()));
+        return cancelledFlights;
     }
 
     private static void addAirportIfMissing(Airport candidate) {
@@ -82,6 +113,9 @@ public class AdminController {
     }
 
     public void logout() {
+        if (admin.isLoggedIn()) {
+            admin.logout();
+        }
         navigator.showLogin();
     }
 }

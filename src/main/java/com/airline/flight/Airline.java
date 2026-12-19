@@ -42,14 +42,7 @@ public class Airline {
     }
 
     public void setCountry(String country) {
-        if (country == null || country.trim().isEmpty()) {
-            throw new IllegalArgumentException("Airline country cannot be null or empty.");
-        }
-        String normalizedCountry = country.trim();
-        if (normalizedCountry.codePoints().noneMatch(Character::isLetter)) {
-            throw new IllegalArgumentException("Country must contain at least one letter.");
-        }
-        this.country = normalizedCountry;
+        this.country = LocationNormalizer.normalizeCountry(country);
     }
 
     /** Legacy console presentation; remove after callers render airline fields in the UI. */

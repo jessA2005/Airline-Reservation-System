@@ -128,6 +128,15 @@ class PaymentManagerTest {
         assertThrows(IllegalArgumentException.class, () -> wallet.refund(0));
     }
 
+    @Test
+    void creditCardRequiresNumericNumberAndTextCardholderName() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new CreditCardPayment("123456781234ABCD", "Card Holder").pay(1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new CreditCardPayment("1234567812345678", "123456").pay(1));
+        assertTrue(new CreditCardPayment("1234-5678-1234-5678", "Anne-Marie O'Neil").pay(1));
+    }
+
     private static PaymentMethod refundable(boolean result) {
         return new RefundablePaymentMethod() {
             @Override

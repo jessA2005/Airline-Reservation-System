@@ -12,8 +12,10 @@ import com.airline.booking.exception.BookNotFoundException;
 import com.airline.booking.exception.InvalidBookingException;
 import com.airline.booking.exception.SeatUnavailableException;
 import com.airline.flight.AirlineManager;
+import com.airline.flight.Airport;
 import com.airline.flight.Flight;
 import com.airline.flight.FlightManager;
+import com.airline.flight.FlightStatus;
 import com.airline.payment.Payment;
 import com.airline.payment.PaymentManager;
 import com.airline.payment.PaymentMethod;
@@ -79,6 +81,67 @@ public final class AirlineSystem {
     public PaymentManager getPaymentManager() { return paymentManager; }
 
     // ---------- booking flows ----------
+
+    /** Registers a flight and creates its initial standard seat inventory. */
+    public void addFlight(Flight flight) {
+        flightManager.addFlight(flight);
+        // A removed flight may have left old inventory under the same reusable flight ID.
+        seatManager.removeSeats(flight);
+        seatManager.initializeStandardSeatInventory(flight);
+    }
+
+    /** Cancels flights using a removed airport and invalidates their active bookings and tickets. */
+    public int cancelFlightsUsingAirport(Airport airport)
+            throws BookNotFoundException, InvalidBookingException {
+        if (airport == null) {
+            throw new IllegalArgumentException("Airport cannot be null.");
+        }
+
+        List<Flight> affectedFlights = flightManager.getAllFlights().stream()
+                .filter(flight -> flight.getStatus() != FlightStatus.CANCELLED)
+                .filter(flight -> flight.getOrigin().getAirportCode().equalsIgnoreCase(airport.getAirportCode())
+                        || flight.getDestination().getAirportCode().equalsIgnoreCase(airport.getAirportCode()))
+                .toList();
+
+        for (Flight flight : affectedFlights) {
+            cancelFlightAndBookings(flight);
+        }
+        return affectedFlights.size();
+    }
+
+    /** Cancels a flight without deleting its history and invalidates its active bookings. */
+    public void cancelFlight(String flightId) throws BookNotFoundException, InvalidBookingException {
+        Flight flight = flightManager.findFlight(flightId);
+        if (flight == null) {
+            throw new IllegalArgumentException("Flight not found: " + flightId);
+        }
+        cancelFlightAndBookings(flight);
+    }
+
+    private void cancelFlightAndBookings(Flight flight)
+            throws BookNotFoundException, InvalidBookingException {
+        if (flight.getStatus() == FlightStatus.CANCELLED) {
+            return;
+        }
+        flight.cancel();
+        for (Booking booking : bookingManager.getBookingsForFlight(flight)) {
+            if (booking.getStatus() == BookingStatus.CANCELLED) {
+                continue;
+            }
+
+            bookingManager.cancelBooking(booking.getBookingId());
+            Ticket ticket = ticketManager.findTicketByBooking(booking);
+            if (ticket != null && ticket.getStatus() == TicketStatus.VALID) {
+                ticket.cancelTicket();
+            }
+
+            boolean refunded = booking.getPaymentId() != null
+                    && paymentManager.processRefund(booking.getPaymentId());
+            for (BookingEventListener listener : List.copyOf(listeners)) {
+                listener.onBookingCancelled(booking, refunded);
+            }
+        }
+    }
 
     /** Step 1: reserve a seat. Booking is PENDING with its price already calculated. */
     public Booking bookSeat(Passenger passenger, Flight flight, String seatNumber)

@@ -3,6 +3,8 @@ package com.airline.ui.controller;
 import com.airline.booking.Booking;
 import com.airline.booking.Seat;
 import com.airline.booking.SeatClass;
+import com.airline.booking.exception.InvalidBookingException;
+import com.airline.booking.exception.SeatUnavailableException;
 import com.airline.flight.Flight;
 import com.airline.system.AirlineSystem;
 import com.airline.user.FrequentFlyerPassenger;
@@ -76,7 +78,7 @@ public class SelectSeatController {
                     "Seat reserved. Booking " + booking.getBookingId()
                     + " is pending payment. Open My bookings to pay and receive your ticket.");
             passengerController.showMyBookings();
-        } catch (Exception exception) {
+        } catch (SeatUnavailableException | InvalidBookingException exception) {
             showMessage(Alert.AlertType.ERROR, "Booking failed", exception.getMessage());
         }
     }

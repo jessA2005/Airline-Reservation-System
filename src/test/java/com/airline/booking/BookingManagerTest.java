@@ -64,6 +64,16 @@ class BookingManagerTest {
     }
 
     @Test
+    void cancelledFlightCannotBeBooked() {
+        flight.cancel();
+
+        assertThrows(InvalidBookingException.class,
+                () -> bookingManager.createBooking(passenger, flight, "1A"));
+        assertTrue(bookingManager.getBookingsForFlight(flight).isEmpty());
+        assertTrue(seat.isAvailable());
+    }
+
+    @Test
     void rejectsSeatThatIsNotTheRegisteredSeatInstance() {
         Seat impostor = new Seat("1A", SeatClass.ECONOMY);
 
@@ -102,6 +112,18 @@ class BookingManagerTest {
         Booking second = bookingManager.createBooking(passenger, flight, "1A");
         assertNotEquals(first.getBookingId(), second.getBookingId());
         assertFalse(seat.isAvailable());
+    }
+
+    @Test
+    void cancellingConfirmedBookingChangesStatusAndReleasesItsSeat() throws Exception {
+        Booking booking = bookingManager.createBooking(passenger, flight, "1A");
+        bookingManager.confirmBooking(booking.getBookingId());
+
+        Booking cancelled = bookingManager.cancelBooking(booking.getBookingId());
+
+        assertSame(booking, cancelled);
+        assertEquals(BookingStatus.CANCELLED, booking.getStatus());
+        assertTrue(seat.isAvailable());
     }
 
     @Test

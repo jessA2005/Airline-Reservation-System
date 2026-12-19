@@ -6,11 +6,12 @@ import com.airline.flight.Flight;
 import com.airline.system.AirlineSystem;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SearchFlightsControllerTest {
     private AirlineSystem system;
@@ -50,5 +51,27 @@ class SearchFlightsControllerTest {
         assertEquals(List.of(futureFlight), controller.filterFlights(cairo, luxor,
                 futureFlight.getDepartureTime().toLocalDate()));
         assertEquals(List.of(), controller.filterFlights(cairo, luxor, LocalDate.now().minusDays(1)));
+    }
+
+    @Test
+    void sortsTheProvidedFlightsByCalculatedPriceWithoutChangingTheInput() {
+        Flight expensive = new DomesticFlight("EXPENSIVE", 250, cairo, luxor, 10);
+        Flight cheap = new DomesticFlight("CHEAP", 100, cairo, luxor, 10);
+        List<Flight> originalOrder = new ArrayList<>(List.of(expensive, cheap));
+
+        List<Flight> sorted = controller.sortFlightsByPrice(originalOrder);
+
+        assertEquals(List.of(cheap, expensive), sorted);
+        assertEquals(List.of(expensive, cheap), originalOrder);
+        assertThrows(UnsupportedOperationException.class, () -> sorted.clear());
+        assertThrows(IllegalArgumentException.class, () -> controller.sortFlightsByPrice(null));
+    }
+
+    @Test
+    void doesNotOfferCancelledFlightsToPassengers() {
+        futureFlight.cancel();
+
+        assertEquals(List.of(unscheduledFlight), controller.getAllFlights());
+        assertTrue(controller.filterFlights(cairo, luxor, futureFlight.getDepartureTime().toLocalDate()).isEmpty());
     }
 }

@@ -19,6 +19,23 @@ public class SeatManager {
 
     private final Map<String, List<Seat>> seats = new HashMap<>();
 
+    /** Adds the application's standard 26-seat layout to a newly registered flight. */
+    public void initializeStandardSeatInventory(Flight flight) {
+        if (flight == null) {
+            throw new IllegalArgumentException("Flight cannot be null.");
+        }
+        if (!getSeats(flight).isEmpty()) {
+            throw new IllegalArgumentException("Seats are already configured for flight " + flight.getFlightId() + ".");
+        }
+
+        for (int row = 1; row <= 12; row++) {
+            addSeat(flight, new Seat(row + "A", SeatClass.ECONOMY));
+            addSeat(flight, new Seat(row + "B", SeatClass.ECONOMY));
+        }
+        addSeat(flight, new Seat("1C", SeatClass.BUSINESS));
+        addSeat(flight, new Seat("1D", SeatClass.FIRST_CLASS));
+    }
+
     public void addSeat(Flight flight, Seat seat) {
         if (flight == null) throw new IllegalArgumentException("Flight cannot be null.");
         if (seat == null) throw new IllegalArgumentException("Seat cannot be null.");

@@ -48,7 +48,34 @@ public class AdminAirports {
                 textColumn("Departures", a -> String.valueOf(departures(a)), 100),
                 textColumn("Arrivals", a -> String.valueOf(arrivals(a)), 80));
 
-        VBox card = new VBox(14, cardTitle, table);
+        Button removeButton = new Button("Remove airport");
+        removeButton.getStyleClass().add("danger-button");
+        removeButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        removeButton.setOnAction(event -> {
+            Airport selected = table.getSelectionModel().getSelectedItem();
+            Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Removing this airport will cancel its scheduled flights and active bookings, "
+                    + "cancel valid tickets, release seats, and attempt eligible refunds. Continue?");
+            confirmation.setHeaderText("Remove " + selected.getCity() + " airport?");
+            if (confirmation.showAndWait().filter(ButtonType.OK::equals).isEmpty()) {
+                return;
+            }
+
+            try {
+                int cancelledFlights = AdminController.removeAirport(selected);
+                airports.remove(selected);
+                new Alert(Alert.AlertType.INFORMATION,
+                        "Airport removed. " + cancelledFlights + " flight(s) cancelled.").showAndWait();
+            } catch (Exception exception) {
+                new Alert(Alert.AlertType.ERROR, exception.getMessage()).showAndWait();
+            }
+        });
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+        HBox cardHeader = new HBox(cardTitle, headerSpacer, removeButton);
+        cardHeader.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(14, cardHeader, table);
         card.getStyleClass().addAll("card", "table-card");
         card.setMaxWidth(Double.MAX_VALUE);
         VBox.setVgrow(table, Priority.ALWAYS);

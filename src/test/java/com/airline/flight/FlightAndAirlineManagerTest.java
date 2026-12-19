@@ -3,6 +3,12 @@ package com.airline.flight;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.airline.booking.Booking;
+import com.airline.booking.BookingStatus;
+import com.airline.booking.Seat;
+import com.airline.system.AirlineSystem;
+import com.airline.user.Passenger;
+import com.airline.user.StandardPassenger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -61,6 +67,40 @@ class FlightAndAirlineManagerTest {
     }
 
     @Test
+    void flightCanTransitionFromScheduledToCancelled() {
+        Flight flight = new DomesticFlight("CANCEL-1", 100, cairo, luxor, 10);
+
+        assertEquals(FlightStatus.SCHEDULED, flight.getStatus());
+
+        flight.cancel();
+
+        assertEquals(FlightStatus.CANCELLED, flight.getStatus());
+    }
+
+    @Test
+    void removingAirportCancelsConfirmedFlightBookingAndReleasesSeat() throws Exception {
+        AirlineSystem.reset();
+        AirlineSystem system = AirlineSystem.getInstance();
+        Flight affected = new DomesticFlight("AIRPORT-REMOVE-1", 100, cairo, luxor, 10);
+        system.addFlight(affected);
+        Passenger passenger = new StandardPassenger(
+                "Test Passenger", "airport-cancel@example.com", "secret", "TESTPASSPORT1", "+201001234567");
+        Booking booking = system.bookSeat(passenger, affected, "1A");
+        system.getBookingManager().confirmBooking(booking.getBookingId());
+        Seat reservedSeat = system.getSeatManager().findSeat(affected, "1A");
+        assertEquals(BookingStatus.CONFIRMED, booking.getStatus());
+        assertFalse(reservedSeat.isAvailable());
+
+        int cancelledCount = system.cancelFlightsUsingAirport(cairo);
+
+        assertEquals(1, cancelledCount);
+        assertEquals(FlightStatus.CANCELLED, affected.getStatus());
+        assertEquals(BookingStatus.CANCELLED, booking.getStatus());
+        assertTrue(reservedSeat.isAvailable());
+        assertSame(affected, system.getFlightManager().findFlight(affected.getFlightId()));
+    }
+
+    @Test
     void findsFlightsWithoutCaseSensitivityAndRejectsDuplicateIds() {
         Flight flight = new DomesticFlight("MS101", 100, cairo, luxor, 10);
         flightManager.addFlight(flight);
@@ -90,6 +130,7 @@ class FlightAndAirlineManagerTest {
 
         assertEquals(List.of(cairoLuxor), flightManager.searchFlights("cai", "LXR"));
         assertEquals(List.of(cairoLuxor), flightManager.searchFlights("Cairo", "Luxor"));
+        assertEquals(List.of(cairoLuxor), flightManager.searchFlights("  CAIRO  ", "  luxor  "));
         assertEquals(List.of(cairoAlex), flightManager.searchFlights("CAI", "Alexandria"));
         assertTrue(flightManager.searchFlights(null, "LXR").isEmpty());
         assertTrue(flightManager.searchFlights("CAI", " ").isEmpty());
@@ -127,6 +168,37 @@ class FlightAndAirlineManagerTest {
         assertThrows(IllegalArgumentException.class, () -> new Airport(" ", "Name", "City", "Country"));
         assertThrows(IllegalArgumentException.class, () -> new Airport("AAA", " ", "City", "Country"));
         assertEquals("Cairo International (CAI)", cairo.toString());
+    }
+
+    @Test
+    void standardizesAirportCodeCityAndCountryBeforeTheyAreUsedInFilters() {
+        Airport newYork = new Airport(" jfk ", "JFK Airport", "  nEW   yORK ", "usa");
+        Airport losAngeles = new Airport(" lax ", "LAX Airport", "LOS ANGELES", "United States of America");
+        Flight route = new DomesticFlight("US101", 100, newYork, losAngeles, 10);
+        flightManager.addFlight(route);
+
+        assertEquals("JFK", newYork.getAirportCode());
+        assertEquals("New York", newYork.getCity());
+        assertEquals("United States", newYork.getCountry());
+        assertEquals("Los Angeles", losAngeles.getCity());
+        assertEquals("United States", losAngeles.getCountry());
+        assertEquals(List.of(route), flightManager.searchFlights("  NEW   YORK ", "los angeles"));
+        assertEquals(List.of(route), flightManager.searchFlights("jfk", " LAX "));
+
+        Airline airline = new Airline("US", "Example Air", "uSa");
+        assertEquals("United States", airline.getCountry());
+    }
+
+    @Test
+    void rejectsUnusableCityCountryAndAirportCodeValues() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Airport("CAI", "Cairo Airport", "a.", "Egypt"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Airport("CAI", "Cairo Airport", "123", "Egypt"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Airport("CAI", "Cairo Airport", "Cairo", "1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Airport("CA1", "Cairo Airport", "Cairo", "Egypt"));
     }
 
     @Test

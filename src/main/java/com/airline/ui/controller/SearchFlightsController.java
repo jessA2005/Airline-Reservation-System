@@ -2,6 +2,7 @@ package com.airline.ui.controller;
 
 import com.airline.flight.Airport;
 import com.airline.flight.Flight;
+import com.airline.flight.FlightStatus;
 import com.airline.system.AirlineSystem;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,6 +26,9 @@ public class SearchFlightsController {
     public List<Airport> getAvailableAirports() {
         List<Airport> airports = new ArrayList<>();
         for (Flight flight : system.getFlightManager().getAllFlights()) {
+            if (flight.getStatus() == FlightStatus.CANCELLED) {
+                continue;
+            }
             addAirportIfMissing(airports, flight.getOrigin());
             addAirportIfMissing(airports, flight.getDestination());
         }
@@ -49,9 +53,19 @@ public class SearchFlightsController {
                 .toList();
     }
 
+    public List<Flight> sortFlightsByPrice(List<Flight> flights) {
+        if (flights == null) {
+            throw new IllegalArgumentException("Flights cannot be null.");
+        }
+        List<Flight> sortedFlights = new ArrayList<>(flights);
+        system.getFlightManager().sortFlights(sortedFlights);
+        return List.copyOf(sortedFlights);
+    }
+
     private boolean hasNotDeparted(Flight flight) {
-        return flight.getDepartureTime() == null
-                || flight.getDepartureTime().isAfter(LocalDateTime.now());
+        return flight.getStatus() != FlightStatus.CANCELLED
+                && (flight.getDepartureTime() == null
+                || flight.getDepartureTime().isAfter(LocalDateTime.now()));
     }
 
     public int getAvailableSeatCount(Flight flight) {

@@ -21,7 +21,11 @@ public class Airport {
         if (airportCode == null || airportCode.trim().isEmpty()) {
             throw new IllegalArgumentException("Airport code cannot be null or empty.");
         }
-        this.airportCode = airportCode;
+        String normalizedCode = airportCode.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!normalizedCode.matches("[A-Z]{3}")) {
+            throw new IllegalArgumentException("Airport code must be exactly 3 letters.");
+        }
+        this.airportCode = normalizedCode;
     }
 
     public String getName() {
@@ -44,14 +48,7 @@ public class Airport {
     }
 
     public void setCity(String city) {
-        if (city == null || city.trim().isEmpty()) {
-            throw new IllegalArgumentException("Airport city cannot be null or empty.");
-        }
-        String normalizedCity = city.trim().replaceAll("\\s+", " ");
-        if (normalizedCity.codePoints().noneMatch(Character::isLetter)) {
-            throw new IllegalArgumentException("Airport city must contain at least one letter.");
-        }
-        this.city = normalizedCity;
+        this.city = LocationNormalizer.normalizeCity(city);
     }
 
     public String getCountry() {
@@ -59,24 +56,7 @@ public class Airport {
     }
 
     public void setCountry(String country) {
-        if (country == null || country.trim().isEmpty()) {
-            throw new IllegalArgumentException("Airport country cannot be null or empty.");
-        }
-        String normalizedCountry = country.trim().replaceAll("\\s+", " ");
-        if (normalizedCountry.codePoints().noneMatch(Character::isLetter)) {
-            throw new IllegalArgumentException("Airport country must contain at least one letter.");
-        }
-        this.country = normalizeCountry(normalizedCountry);
-    }
-
-    private String normalizeCountry(String country) {
-        return switch (country.toLowerCase(java.util.Locale.ROOT)) {
-            case "egy", "eg", "egypt" -> "Egypt";
-            case "uae", "united arab emirates" -> "United Arab Emirates";
-            case "usa", "us", "united states", "united states of america" -> "United States";
-            case "uk", "gb", "united kingdom" -> "United Kingdom";
-            default -> country;
-        };
+        this.country = LocationNormalizer.normalizeCountry(country);
     }
 
     /** Legacy console presentation; remove after callers render airport fields in the UI. */

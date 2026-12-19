@@ -51,8 +51,8 @@ public class LoginController {
                         "Welcome!");
                 if (user instanceof Passenger passenger) {
                     navigator.showPassenger(passenger);
-                } else if (user instanceof Admin) {
-                    navigator.showAdmin();
+                } else if (user instanceof Admin admin) {
+                    navigator.showAdmin(admin);
                 }
                
             }

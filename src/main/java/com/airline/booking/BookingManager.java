@@ -11,6 +11,7 @@ import com.airline.booking.repository.BookingRepository;
 import com.airline.booking.repository.InMemoryBookingRepository;
 import com.airline.user.Passenger;
 import com.airline.flight.Flight;
+import com.airline.flight.FlightStatus;
 import com.airline.booking.exception.*;
 import java.time.LocalDateTime;
 
@@ -64,6 +65,9 @@ public class BookingManager {
 
         if (flight == null)
             throw new InvalidBookingException("Flight is required.");
+
+        if (flight.getStatus() == FlightStatus.CANCELLED)
+            throw new InvalidBookingException("Cannot book a cancelled flight.");
 
         if (flight.getDepartureTime() != null
                 && !flight.getDepartureTime().isAfter(LocalDateTime.now())) {

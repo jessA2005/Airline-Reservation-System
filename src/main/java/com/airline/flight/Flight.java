@@ -9,6 +9,7 @@ public abstract class Flight implements Comparable<Flight> {
     protected Airport destination;
     private LocalDateTime departureTime;
     private LocalDateTime arrivalTime;
+    private FlightStatus status = FlightStatus.SCHEDULED;
 
     public Flight(String flightId, double basePrice, Airport origin, Airport destination) {
         setFlightId(flightId);
@@ -39,6 +40,14 @@ public abstract class Flight implements Comparable<Flight> {
     public LocalDateTime getDepartureTime() { return departureTime; }
     /** Null for legacy flights created without schedule data. */
     public LocalDateTime getArrivalTime() { return arrivalTime; }
+
+    public FlightStatus getStatus() {
+        return status;
+    }
+
+    public void cancel() {
+        status = FlightStatus.CANCELLED;
+    }
 
     public String getFlightId() {
         return flightId;
