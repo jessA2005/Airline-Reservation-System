@@ -91,12 +91,12 @@ The repository interfaces make storage replaceable, but the current implementati
 
 The four layers describe responsibilities rather than one-to-one package names. The Model in MVC is not a single `Model` class: it is represented by the application services and domain objects used by the controllers.
 
-| Layer | What belongs here | Project examples |
-| --- | --- | --- |
-| Presentation (MVC) | JavaFX screens, event handlers, and navigation | `LoginView`, `SearchFlightsView`, `AdminView`; `LoginController`, `SearchFlightsController`, `AdminController`; `SceneNavigator` |
-| Application / service | Coordinates use cases and manages module operations | `AirlineSystem`, `UserManager`, `FlightManager`, `BookingManager`, `PaymentManager`, `TicketManager`, `SeatManager`, `AirlineManager` |
-| Domain | Business objects, state, rules, and extension contracts | `User`, `Flight`, `Booking`, `Payment`, `Ticket`, their subtypes and enums, pricing strategies, filters, refund policies, and domain exceptions |
-| Persistence | Storage contracts and storage adapters | repository interfaces and `InMemory*Repository` implementations |
+| Layer                 | What belongs here                                       | Project examples                                                                                                                                |
+| --------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Presentation (MVC)    | JavaFX screens, event handlers, and navigation          | `LoginView`, `SearchFlightsView`, `AdminView`; `LoginController`, `SearchFlightsController`, `AdminController`; `SceneNavigator`                |
+| Application / service | Coordinates use cases and manages module operations     | `AirlineSystem`, `UserManager`, `FlightManager`, `BookingManager`, `PaymentManager`, `TicketManager`, `SeatManager`, `AirlineManager`           |
+| Domain                | Business objects, state, rules, and extension contracts | `User`, `Flight`, `Booking`, `Payment`, `Ticket`, their subtypes and enums, pricing strategies, filters, refund policies, and domain exceptions |
+| Persistence           | Storage contracts and storage adapters                  | repository interfaces and `InMemory*Repository` implementations                                                                                 |
 
 Controllers call application services; services coordinate domain objects and use repository contracts. The in-memory repositories implement those contracts. This is a logical layered design in the current codebase, not a claim that every class has a dedicated package or that data survives an application restart.
 
@@ -887,29 +887,5 @@ classDiagram
     cssClass "LoginView,SignupView,PassengerView,AdminView,SearchFlightsView,SelectSeatView,MyBookingsView,ProfileView,AdminOverview,AdminFlights,AdminAirlines,AdminAirports,AdminUsers,AdminBookings,AdminPayments" view
     cssClass "AirlineSystem,UserManager,FlightManager" backend
 ```
-
-### How the UML maps to the marking scheme
-
-- **Correct UML:** inheritance, interface realization, manager dependencies, repository implementations, and entity associations are shown across the diagrams.
-- **OOP concepts:** `User` and `Flight` are abstract bases; passenger and flight subtypes override behavior; `FlightFilter`, `PricingStrategy`, `PaymentMethod`, `Refundable`, and booking listeners are contracts that allow implementations to vary.
-- **Encapsulation and extension:** managers depend on repository interfaces and pricing/refund policies, while the in-memory repositories and concrete strategies can be replaced or extended with limited caller changes.
-- **Generic sort demonstration:** the price-sort button in passenger flight search calls `SearchFlightsController.sortFlightsByPrice`, which delegates to `FlightManager.sortFlights`. `Flight.compareTo` compares calculated fares. The test `sortsComparableFlightsByCalculatedPrice` verifies the order.
-- **Exception handling:** `BookingManager` reports invalid and unavailable bookings with domain exceptions; `SelectSeatController` catches booking failures and shows the message in the UI.
-- **Connected JavaFX UI:** views delegate user actions to controllers, which call the shared `AirlineSystem` and managers.
-- **Unit-testing bonus:** JUnit tests live under `src/test/java` and check normal results, rejected inputs, state transitions, and sorting. Keep the presentation examples focused on these isolated unit tests, consistent with the testing slides.
-
-The presentation guidelines specify this 15-minute order:
-
-| Segment                  |  Time | Project example                                                                                          |
-| ------------------------ | ----: | -------------------------------------------------------------------------------------------------------- |
-| System overview and UML  | 3 min | Start with the at-a-glance diagram, then explain the managers and shared system.                         |
-| OOP concepts             | 3 min | Show `Flight` polymorphism and the `User` inheritance hierarchy; explain encapsulation and an interface. |
-| Generic sort             | 1 min | Use the passenger search **Price: Low to High** action and point to `FlightManager.sortFlights`.         |
-| Exception handling       | 1 min | Show `BookingManager` throwing domain exceptions and `SelectSeatController` handling them for display.   |
-| GUI walkthrough          | 2 min | Trace a search action from `SearchFlightsView` to its controller and backend.                            |
-| Live demo                | 3 min | Prepare login, search, sort, reserve, and a booking/payment path; have demo data ready.                  |
-| Q&A and individual roles | 2 min | Each member should explain their own contribution and answer a question.                                 |
-
-The code can demonstrate the technical criteria, but member names and individual contributions must be supplied by the team for the presentation.
 
 These UMLs show the main design and relevant methods, not every constructor, getter, setter, or helper method. For the presentation, use the at-a-glance diagram first, then zoom into the detailed view that supports the point you are explaining.
