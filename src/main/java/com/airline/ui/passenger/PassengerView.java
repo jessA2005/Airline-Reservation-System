@@ -1,26 +1,35 @@
 package com.airline.ui.passenger;
 
-import com.airline.ui.LoginView;
+import com.airline.system.AirlineSystem;
+import com.airline.ui.controller.PassengerController;
+import com.airline.ui.navigation.SceneNavigator;
 import com.airline.user.Passenger;
-
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.stage.Stage;
 
 public class PassengerView {
 
     private final Passenger passenger;
+    private final SceneNavigator navigator;
+    private final AirlineSystem system;
 
-    public PassengerView(Passenger passenger) {
+    public PassengerView(Passenger passenger, SceneNavigator navigator, AirlineSystem system) {
         if (passenger == null) {
             throw new IllegalArgumentException("Passenger is required.");
         }
+        if (navigator == null) {
+            throw new IllegalArgumentException("SceneNavigator is required.");
+        }
+        if (system == null) {
+            throw new IllegalArgumentException("AirlineSystem is required.");
+        }
         this.passenger = passenger;
+        this.navigator = navigator;
+        this.system = system;
     }
 
-    public Scene getScene(Stage primarystage) {
-
+    public Scene getScene() {
         BorderPane layout = new BorderPane();
 
         VBox sidePanel = new VBox();
@@ -45,44 +54,16 @@ public class PassengerView {
         btnSignout.getStyleClass().add("signout-button");
         btnSignout.setMaxWidth(Double.MAX_VALUE);
 
-        SearchFlightsView searchFlightsView = new SearchFlightsView(passenger, () -> btnBookings.fire());
-        ProfileView profileView = new ProfileView(passenger);
-        MyBookingsView myBookingsView = new MyBookingsView(passenger, () -> btnSearch.fire());
+        PassengerController controller = new PassengerController(
+                passenger, navigator, system, layout, btnSearch, btnBookings, btnProfile);
 
         layout.setLeft(sidePanel);
-        layout.setCenter(searchFlightsView.getView());
+        controller.showSearchFlights();
 
-        btnSignout.setOnAction(e -> {
-            if (passenger.isLoggedIn()) {
-                passenger.logout();
-            }
-            LoginView loginView = new LoginView();
-            primarystage.setScene(loginView.getScene(primarystage));
-        });
-
-        btnSearch.setOnAction(e -> {
-            btnSearch.getStyleClass().remove("active");
-            btnBookings.getStyleClass().remove("active");
-            btnProfile.getStyleClass().remove("active");
-            btnSearch.getStyleClass().add("active");
-            layout.setCenter(searchFlightsView.getView()); 
-        });
-
-        btnBookings.setOnAction(e -> {
-            btnSearch.getStyleClass().remove("active");
-            btnBookings.getStyleClass().remove("active");
-            btnProfile.getStyleClass().remove("active");
-            btnBookings.getStyleClass().add("active");
-            layout.setCenter(myBookingsView.getView());
-        });
-
-        btnProfile.setOnAction(e -> {
-            btnSearch.getStyleClass().remove("active");
-            btnBookings.getStyleClass().remove("active");
-            btnProfile.getStyleClass().remove("active");
-            btnProfile.getStyleClass().add("active");
-            layout.setCenter(profileView.getView());
-        });
+        btnSignout.setOnAction(e -> controller.onSignOutClicked());
+        btnSearch.setOnAction(e -> controller.showSearchFlights());
+        btnBookings.setOnAction(e -> controller.showMyBookings());
+        btnProfile.setOnAction(e -> controller.showProfile());
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);

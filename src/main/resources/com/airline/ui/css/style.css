@@ -463,8 +463,124 @@
     -fx-padding: 8px 14px;
     -fx-cursor: hand;
 }
-
 .btn-cancel-booking:hover {
     -fx-background-color: #dc2626;
     -fx-text-fill: #ffffff;
+}
+.contentpanel {
+    -fx-background-color: #f3f6fa;
+    -fx-font-family: "Segoe UI";
+}
+
+.back-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: #1d63dc;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.back-link:hover {
+    -fx-underline: true;
+}
+
+.cabin-card {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 16px;
+    -fx-cursor: hand;
+}
+
+.cabin-card:hover {
+    -fx-border-color: #94a3b8;
+}
+
+.cabin-card-selected {
+    -fx-background-color: #eef5ff;
+    -fx-border-color: #1d63dc;
+    -fx-border-width: 2px;
+}
+
+.cabin-title {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.cabin-price {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.cabin-desc {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+}
+
+.selected-badge {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1d63dc;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 3px 10px;
+}
+.loyalty-card {
+    -fx-background-color: linear-gradient(to right, #0b2358, #1240a8);
+    -fx-background-radius: 14px;
+    -fx-padding: 24px 28px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 14, 0, 0, 5);
+}
+
+.loyalty-title {
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.loyalty-tier-badge {
+    -fx-background-color: #fde073;
+    -fx-text-fill: #78350f;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 4px 14px;
+}
+
+.loyalty-points {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.loyalty-subtitle {
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 13px;
+}
+
+.loyalty-benefit {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.loyalty-progress {
+    -fx-pref-height: 10px;
+    -fx-max-height: 10px;
+}
+
+.loyalty-progress > .track {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-background-radius: 10px;
+}
+
+.loyalty-progress > .bar {
+    -fx-background-color: #38bdf8;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
 }

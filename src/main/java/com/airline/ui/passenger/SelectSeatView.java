@@ -3,6 +3,8 @@ package com.airline.ui.passenger;
 import com.airline.booking.*;
 import com.airline.flight.*;
 import com.airline.system.*;
+import com.airline.ui.controller.PassengerController;
+import com.airline.ui.controller.SelectSeatController;
 import com.airline.user.*;
 import java.time.format.*;
 import java.util.*;
@@ -12,19 +14,13 @@ import javafx.scene.layout.*;
 
 public class SelectSeatView {
 
-    private final Passenger passenger;
-    private final AirlineSystem system;
     private final Flight flight;
-    private final Button btnSearch;
-    private final Button btnBookings;
+    private final SelectSeatController controller;
 
     public SelectSeatView(Passenger passenger, AirlineSystem system, Flight flight,
-                           Button btnSearch, Button btnBookings) {
-        this.passenger = passenger;
-        this.system = system;
+            PassengerController passengerController) {
         this.flight = flight;
-        this.btnSearch = btnSearch;
-        this.btnBookings = btnBookings;
+        this.controller = new SelectSeatController(passenger, system, flight, passengerController);
     }
 
     public VBox getView() {
@@ -34,7 +30,7 @@ public class SelectSeatView {
 
         Button backButton = new Button("← Back to flights");
         backButton.getStyleClass().add("back-link");
-        backButton.setOnAction(e -> btnSearch.fire());
+        backButton.setOnAction(e -> controller.onBackClicked());
 
         Label titleLabel = new Label("Choose your seat");
         titleLabel.getStyleClass().add("hello-title");
@@ -52,12 +48,11 @@ public class SelectSeatView {
         card.getStyleClass().add("profile-card");
         card.setMaxWidth(760);
 
-        double baseFare = flight.calculatePrice();
-        double economyFare = baseFare * SeatClass.ECONOMY.getPriceMultiplier();
-        double businessFare = baseFare * SeatClass.BUSINESS.getPriceMultiplier();
-        double firstFare = baseFare * SeatClass.FIRST_CLASS.getPriceMultiplier();
+        double discount = controller.getDiscountRate();
+        double economyFare = controller.calculateCabinPrice(SeatClass.ECONOMY);
+        double businessFare = controller.calculateCabinPrice(SeatClass.BUSINESS);
+        double firstFare = controller.calculateCabinPrice(SeatClass.FIRST_CLASS);
 
-        // Step 1: Choose a cabin
         Label step1Label = new Label("1. Choose a cabin");
         step1Label.getStyleClass().add("detail-label");
 
@@ -81,15 +76,15 @@ public class SelectSeatView {
         seatCombo.getStyleClass().add("search-input");
         seatCombo.setMaxWidth(Double.MAX_VALUE);
 
-        List<Seat> allAvailableSeats = system.getSeatManager().getAvailableSeats(flight);
         VBox seatSection = new VBox(10, step2Label, seatCombo);
 
-        // Divider
         Region divider = new Region();
         divider.getStyleClass().add("profile-divider");
 
-        // Footer: Total + Continue button
-        Label totalLabel = new Label("Total");
+        String totalTitle = discount > 0
+                ? "Total (" + (int) (discount * 100) + "% off)"
+                : "Total";
+        Label totalLabel = new Label(totalTitle);
         totalLabel.getStyleClass().add("detail-label");
 
         Label totalValue = new Label();
@@ -102,26 +97,23 @@ public class SelectSeatView {
 
         Button continueButton = new Button("Continue to payment");
         continueButton.getStyleClass().add("btn-primary");
-        continueButton.setDisable(allAvailableSeats.isEmpty());
-        continueButton.setOnAction(e -> confirmBooking(seatCombo.getValue()));
+        continueButton.setOnAction(e -> controller.onConfirmBookingClicked(seatCombo.getValue()));
 
         HBox footerRow = new HBox(16, totalBox, spacer, continueButton);
         footerRow.setAlignment(Pos.CENTER_LEFT);
 
-        // Cabin click events
         List<VBox> allCards = List.of(economyCard, businessCard, firstCard);
         List<Label> allBadges = List.of(economyBadge, businessBadge, firstBadge);
 
         economyCard.setOnMouseClicked(e -> selectCabin(SeatClass.ECONOMY, economyCard, economyBadge,
-                allCards, allBadges, allAvailableSeats, seatCombo, totalValue, continueButton));
+                allCards, allBadges, seatCombo, totalValue, continueButton));
         businessCard.setOnMouseClicked(e -> selectCabin(SeatClass.BUSINESS, businessCard, businessBadge,
-                allCards, allBadges, allAvailableSeats, seatCombo, totalValue, continueButton));
+                allCards, allBadges, seatCombo, totalValue, continueButton));
         firstCard.setOnMouseClicked(e -> selectCabin(SeatClass.FIRST_CLASS, firstCard, firstBadge,
-                allCards, allBadges, allAvailableSeats, seatCombo, totalValue, continueButton));
+                allCards, allBadges, seatCombo, totalValue, continueButton));
 
-        // Default selection
         selectCabin(SeatClass.ECONOMY, economyCard, economyBadge,
-                allCards, allBadges, allAvailableSeats, seatCombo, totalValue, continueButton);
+                allCards, allBadges, seatCombo, totalValue, continueButton);
 
         card.getChildren().addAll(cabinSection, seatSection, divider, footerRow);
         contentPanel.getChildren().addAll(backButton, headerBox, card);
@@ -161,9 +153,8 @@ public class SelectSeatView {
     }
 
     private void selectCabin(SeatClass seatClass, VBox activeCard, Label activeBadge,
-                             List<VBox> allCards, List<Label> allBadges,
-                             List<Seat> allAvailableSeats, ComboBox<Seat> seatCombo,
-                             Label totalValue, Button continueButton) {
+            List<VBox> allCards, List<Label> allBadges,
+            ComboBox<Seat> seatCombo, Label totalValue, Button continueButton) {
         for (VBox c : allCards) {
             c.getStyleClass().remove("cabin-card-selected");
         }
@@ -173,15 +164,10 @@ public class SelectSeatView {
 
         activeCard.getStyleClass().add("cabin-card-selected");
         activeBadge.setVisible(true);
-        double price = flight.calculatePrice() * seatClass.getPriceMultiplier();
+        double price = controller.calculateCabinPrice(seatClass);
         totalValue.setText(String.format(Locale.US, "$%.2f", price));
 
-        List<Seat> filtered = new ArrayList<>();
-        for (Seat seat : allAvailableSeats) {
-            if (seat.getSeatClass() == seatClass) {
-                filtered.add(seat);
-            }
-        }
+        List<Seat> filtered = controller.getAvailableSeatsForCabin(seatClass);
         seatCombo.getItems().setAll(filtered);
         if (filtered.isEmpty()) {
             seatCombo.setValue(null);
@@ -199,22 +185,5 @@ public class SelectSeatView {
             return "Schedule unavailable";
         }
         return flight.getDepartureTime().format(DateTimeFormatter.ofPattern("EEE d MMM, HH:mm"));
-    }
-
-    private void confirmBooking(Seat selectedSeat) {
-        if (selectedSeat == null) {
-            new Alert(Alert.AlertType.INFORMATION, "Please select a seat first.").showAndWait();
-            return;
-        }
-        try {
-            var booking = system.bookSeat(passenger, flight, selectedSeat.getSeatNumber());
-            new Alert(Alert.AlertType.INFORMATION,
-                    "Seat reserved. Booking " + booking.getBookingId()
-                    + " is pending payment. Open My bookings to pay and receive your ticket.")
-                    .showAndWait();
-            btnBookings.fire();
-        } catch (Exception exception) {
-            new Alert(Alert.AlertType.ERROR, exception.getMessage()).showAndWait();
-        }
     }
 }

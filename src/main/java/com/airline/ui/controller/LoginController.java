@@ -1,16 +1,13 @@
 package com.airline.ui.controller;
 
 import com.airline.ui.navigation.SceneNavigator;
-import com.airline.ui.passenger.PassengerView;
 import com.airline.user.Passenger;
 import com.airline.user.User;
 import com.airline.user.UserManager;
-
-
 import javafx.scene.control.Alert;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
+
 
 public class LoginController {
 
@@ -52,8 +49,7 @@ public class LoginController {
                 showMessage(Alert.AlertType.INFORMATION, "Login Successful",
                         "Welcome!");
                 if (user instanceof Passenger passenger) {
-                    Stage stage = (Stage) emailField.getScene().getWindow();
-                    stage.setScene(new PassengerView(passenger).getScene(stage));
+                    navigator.showPassenger(passenger);
                 }
             }
         } catch (IllegalArgumentException e) {
