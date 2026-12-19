@@ -16,12 +16,15 @@ public class Payment {
     public String getPaymentId(){
         return paymentId;
     }
+
     public double getAmount(){
         return amount;
     }
+
     public PaymentStatus getPaymentStatus(){
         return status;
     }
+    
     public PaymentMethod getPaymentMethod(){
         return paymentMethod;
     }
@@ -77,6 +80,10 @@ public class Payment {
         }
         return "Payment Id: "+paymentId +"\n Amount: " + amount +"\n Status: " + status +"\n Method: "+name;  
 
+    }
+    @Override
+    public String toString(){
+        return displayInfo();
     }
 
     
