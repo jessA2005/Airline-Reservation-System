@@ -1,13 +1,17 @@
 package com.airline.ui.util.Admin;
 
 import com.airline.flight.Airport;
+import com.airline.flight.DomesticFlight;
 import com.airline.flight.Flight;
+import com.airline.flight.FlightManager;
+import com.airline.flight.InternationalFlight;
 import com.airline.ui.controller.AdminController;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.event.ActionEvent;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.StringConverter;
@@ -22,11 +26,11 @@ import java.util.function.Function;
 public class AdminFlights {
     private static final DateTimeFormatter DEPARTURE_FMT = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm");
 
-    private final ObservableList<Flight> flights = FXCollections.observableArrayList(AdminController.getFlights());
+    private final FlightManager manager = AdminController.getFlightManager();
+    private final ObservableList<Flight> flights = FXCollections.observableArrayList(manager.getAllFlights());
     private TableView<Flight> table;
 
     public VBox getContentView() {
-        // Header: title on the left, "Add flight" on the right
         Label title = new Label("Flights");
         title.getStyleClass().add("content-title");
         Label description = new Label("Schedule domestic and international flights.");
@@ -42,7 +46,6 @@ public class AdminFlights {
         HBox header = new HBox(titleBox, headerSpacer, addButton);
         header.setAlignment(Pos.TOP_LEFT);
 
-        // Card: "All flights" + "Remove flight", then the table
         Label tableTitle = new Label("All flights");
         tableTitle.getStyleClass().add("section-title");
 
@@ -53,7 +56,7 @@ public class AdminFlights {
         removeButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         removeButton.setOnAction(e -> {
             Flight selected = table.getSelectionModel().getSelectedItem();
-            AdminController.getFlights().remove(selected);
+            manager.removeFlight(selected.getFlightId());
             flights.remove(selected);
         });
 
@@ -68,7 +71,7 @@ public class AdminFlights {
         VBox.setVgrow(flightsCard, Priority.ALWAYS);
 
         VBox content = new VBox(22, header, flightsCard);
-        VBox.setVgrow(content, Priority.ALWAYS); // fill the content area so the table takes the remaining height
+        VBox.setVgrow(content, Priority.ALWAYS);
         return content;
     }
 
@@ -79,18 +82,31 @@ public class AdminFlights {
         table.setFixedCellSize(46);
         table.setPlaceholder(new Label("No flights yet."));
 
-        TableColumn<Flight, String> flightCol = textColumn("Flight", Flight::getFlightId, 90);
-        TableColumn<Flight, String> routeCol = textColumn("Route",
-                f -> f.getOrigin().getAirportCode() + "  →  " + f.getDestination().getAirportCode(), 120);
-        TableColumn<Flight, String> depCol = textColumn("Departure",
-                f -> f.getDepartureTime() == null ? "—" : DEPARTURE_FMT.format(f.getDepartureTime()), 160);
-        TableColumn<Flight, String> fareCol = textColumn("Base fare",
-                f -> String.format("$%,.2f", f.getBasePrice()), 110);
-        TableColumn<Flight, String> priceCol = textColumn("Economy price",
-                f -> String.format("$%,.2f", f.calculatePrice()), 120);
-
-        table.getColumns().addAll(flightCol, routeCol, depCol, fareCol, priceCol);
+        table.getColumns().addAll(
+                textColumn("Flight", Flight::getFlightId, 90),
+                textColumn("Route", f -> f.getOrigin().getAirportCode() + "  →  " + f.getDestination().getAirportCode(), 120),
+                textColumn("Departure", f -> f.getDepartureTime() == null ? "—" : DEPARTURE_FMT.format(f.getDepartureTime()), 160),
+                textColumn("Type", this::typeOf, 110),
+                textColumn("Base fare", f -> money(f.getBasePrice()), 100),
+                textColumn("Tax", f -> money(taxOf(f)), 90),
+                textColumn("Economy price", f -> money(f.calculatePrice()), 120));
         return table;
+    }
+
+    private String typeOf(Flight f) {
+        if (f instanceof DomesticFlight) return "Domestic";
+        if (f instanceof InternationalFlight) return "International";
+        return "—";
+    }
+
+    private double taxOf(Flight f) {
+        if (f instanceof DomesticFlight) return ((DomesticFlight) f).getDomesticTax();
+        if (f instanceof InternationalFlight) return ((InternationalFlight) f).getInternationalTax();
+        return 0;
+    }
+
+    private String money(double value) {
+        return String.format("$%,.2f", value);
     }
 
     private TableColumn<Flight, String> textColumn(String title, Function<Flight, String> getter, double width) {
@@ -102,17 +118,29 @@ public class AdminFlights {
         return col;
     }
 
-    // ------------------------------------------------------- Add flight dialog
-
     private void showAddFlightDialog() {
         Dialog<Flight> dialog = new Dialog<>();
         dialog.setTitle("Add flight");
-        dialog.initOwner(table.getScene().getWindow()); // pops out over the admin window and blocks it
+        dialog.initOwner(table.getScene().getWindow());
         DialogPane pane = dialog.getDialogPane();
         pane.getStylesheets().addAll(table.getScene().getStylesheets());
         pane.getStyleClass().add("form-dialog");
 
-        // Fields (one per Flight constructor parameter)
+        ToggleGroup typeGroup = new ToggleGroup();
+        ToggleButton domesticBtn = new ToggleButton("Domestic");
+        ToggleButton internationalBtn = new ToggleButton("International");
+        for (ToggleButton b : new ToggleButton[]{domesticBtn, internationalBtn}) {
+            b.setToggleGroup(typeGroup);
+            b.getStyleClass().add("segment-button");
+        }
+        domesticBtn.setSelected(true);
+        typeGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
+            if (newT == null) oldT.setSelected(true);
+        });
+        HBox segmented = new HBox(4, domesticBtn, internationalBtn);
+        segmented.getStyleClass().add("segmented");
+        segmented.setMaxWidth(Region.USE_PREF_SIZE);
+
         TextField idField = new TextField();
         idField.setPromptText("e.g. NA120");
         TextField fareField = new TextField();
@@ -123,49 +151,60 @@ public class AdminFlights {
         TextField depTime = new TextField("09:00");
         DatePicker arrDate = new DatePicker(LocalDate.now());
         TextField arrTime = new TextField("10:00");
-        depDate.setMaxWidth(Double.MAX_VALUE);
-        arrDate.setMaxWidth(Double.MAX_VALUE);
+        TextField taxField = new TextField();
+        taxField.setPromptText("e.g. 15");
+        TextField visaField = new TextField();
+        visaField.setPromptText("e.g. Visa required");
 
         Label error = new Label();
         error.getStyleClass().add("form-error");
         error.setWrapText(true);
 
+        VBox visaBox = field("Visa requirements", visaField);
+        visaBox.visibleProperty().bind(internationalBtn.selectedProperty());
+        visaBox.managedProperty().bind(internationalBtn.selectedProperty());
+
         GridPane form = new GridPane();
         form.setHgap(14);
         form.setVgap(14);
         form.getColumnConstraints().addAll(new ColumnConstraints(250), new ColumnConstraints(250));
-        form.add(field("Flight number", idField), 0, 0);
-        form.add(field("Base fare ($)", fareField), 1, 0);
-        form.add(field("From", fromBox), 0, 1);
-        form.add(field("To", toBox), 1, 1);
-        form.add(field("Departure date", depDate), 0, 2);
-        form.add(field("Departure time", depTime), 1, 2);
-        form.add(field("Arrival date", arrDate), 0, 3);
-        form.add(field("Arrival time", arrTime), 1, 3);
-        form.add(error, 0, 4, 2, 1);
+        form.add(field("Flight type", segmented), 0, 0, 2, 1);
+        form.add(field("Flight number", idField), 0, 1);
+        form.add(field("Base fare ($)", fareField), 1, 1);
+        form.add(field("From", fromBox), 0, 2);
+        form.add(field("To", toBox), 1, 2);
+        form.add(field("Departure date", depDate), 0, 3);
+        form.add(field("Departure time", depTime), 1, 3);
+        form.add(field("Arrival date", arrDate), 0, 4);
+        form.add(field("Arrival time", arrTime), 1, 4);
+        form.add(field("Tax ($)", taxField), 0, 5);
+        form.add(visaBox, 1, 5);
+        form.add(error, 0, 6, 2, 1);
         pane.setContent(form);
 
-        // Buttons
         ButtonType addType = new ButtonType("Add flight", ButtonBar.ButtonData.OK_DONE);
         pane.getButtonTypes().addAll(addType, ButtonType.CANCEL);
         Button addBtn = (Button) pane.lookupButton(addType);
         addBtn.getStyleClass().add("primary-button");
         pane.lookupButton(ButtonType.CANCEL).getStyleClass().add("secondary-button");
 
-        // Validate when "Add flight" is pressed; if something is wrong, show it and keep the dialog open
         Flight[] created = new Flight[1];
         addBtn.addEventFilter(ActionEvent.ACTION, e -> {
             try {
-                if (idField.getText().trim().isEmpty()) throw new IllegalArgumentException("Enter a flight number.");
+                String id = idField.getText().trim();
+                if (id.isEmpty()) throw new IllegalArgumentException("Enter a flight number.");
+                if (manager.findFlight(id) != null) {
+                    throw new IllegalArgumentException("A flight with this number already exists.");
+                }
                 if (fromBox.getValue() == null || toBox.getValue() == null) throw new IllegalArgumentException("Choose both airports.");
                 if (depDate.getValue() == null || arrDate.getValue() == null) throw new IllegalArgumentException("Choose both dates.");
 
-                double fare;
-                try {
-                    fare = Double.parseDouble(fareField.getText().trim());
-                } catch (NumberFormatException ex) {
-                    throw new IllegalArgumentException("Base fare must be a number.");
-                }
+                double fare = parseMoney(fareField.getText(), "Base fare");
+                double tax = parseMoney(taxField.getText(), "Tax");
+
+                boolean international = internationalBtn.isSelected();
+                String visa = visaField.getText().trim();
+                if (international && visa.isEmpty()) throw new IllegalArgumentException("Enter the visa requirements.");
 
                 LocalDateTime departure, arrival;
                 try {
@@ -174,30 +213,49 @@ public class AdminFlights {
                 } catch (DateTimeParseException ex) {
                     throw new IllegalArgumentException("Times must look like 09:00.");
                 }
-                // Checked here too so an invalid flight doesn't increase Flight's counter
                 if (!arrival.isAfter(departure)) throw new IllegalArgumentException("Arrival must be after departure.");
 
-                // Flight's own setters check the rest (same airports, negative fare)
-                created[0] = new NewFlight(idField.getText().trim(), fare,
-                        fromBox.getValue(), toBox.getValue(), departure, arrival);
+                if (international) {
+                    created[0] = new InternationalFlight(id, fare, fromBox.getValue(), toBox.getValue(),
+                            tax, visa, departure, arrival);
+                } else {
+                    created[0] = new DomesticFlight(id, fare, fromBox.getValue(), toBox.getValue(),
+                            tax, departure, arrival);
+                }
             } catch (IllegalArgumentException ex) {
                 error.setText(ex.getMessage());
-                e.consume(); // stops the dialog from closing
+                e.consume(); 
             }
         });
 
         dialog.setResultConverter(button -> button == addType ? created[0] : null);
 
         dialog.showAndWait().ifPresent(flight -> {
-            AdminController.getFlights().add(flight);
+            manager.addFlight(flight);
             flights.add(flight);
         });
     }
 
-    private VBox field(String labelText, Control input) {
+    private double parseMoney(String text, String name) {
+        double value;
+        try {
+            value = Double.parseDouble(text.trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException(name + " must be a number.");
+        }
+        if (value < 0) throw new IllegalArgumentException(name + " cannot be negative.");
+        return value;
+    }
+
+    private VBox field(String labelText, Node input) {
         Label label = new Label(labelText);
         label.getStyleClass().add("form-label");
-        input.setMaxWidth(Double.MAX_VALUE);
+        if (input instanceof Region) {
+            ((Region) input).setMaxWidth(input instanceof HBox ? Region.USE_PREF_SIZE : Double.MAX_VALUE);
+        }
+        if (input instanceof TextField || input instanceof ComboBox || input instanceof DatePicker) {
+            input.getStyleClass().add("form-input");
+        }
         return new VBox(6, label, input);
     }
 
@@ -216,19 +274,5 @@ public class AdminFlights {
             }
         });
         return box;
-    }
-
-    // Flight is abstract, so the dialog needs a concrete class.
-    // Replace with your real subclass (e.g. DomesticFlight) when you have one.
-    private static class NewFlight extends Flight {
-        NewFlight(String id, double price, Airport from, Airport to, LocalDateTime dep, LocalDateTime arr) {
-            super(id, price, from, to, dep, arr);
-        }
-
-        @Override
-        public double calculatePrice() { return basePrice; }
-
-        @Override
-        public String displayInfo() { return flightId; }
     }
 }

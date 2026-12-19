@@ -1,5 +1,7 @@
 package com.airline.system;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.airline.booking.Booking;
@@ -15,6 +17,7 @@ import com.airline.flight.FlightManager;
 import com.airline.payment.Payment;
 import com.airline.payment.PaymentManager;
 import com.airline.payment.PaymentMethod;
+import com.airline.system.event.BookingEventListener;
 import com.airline.ticket.Ticket;
 import com.airline.ticket.TicketManager;
 import com.airline.ticket.TicketStatus;
@@ -33,6 +36,7 @@ import com.airline.user.UserManager;
 public final class AirlineSystem {
 
     private static AirlineSystem instance;
+    private final List<BookingEventListener> listeners = new ArrayList<>();
 
     private final UserManager userManager;
     private final FlightManager flightManager;
@@ -52,7 +56,7 @@ public final class AirlineSystem {
         paymentManager = new PaymentManager();
     }
 
-    public static synchronized AirlineSystem getInstance() {
+    public static AirlineSystem getInstance() {
         if (instance == null) {
             instance = new AirlineSystem();
         }
@@ -60,7 +64,7 @@ public final class AirlineSystem {
     }
 
     /** Throws away all data and starts fresh (useful for tests / logout-reset). */
-    public static synchronized void reset() {
+    public static void reset() {
         instance = new AirlineSystem();
     }
 
@@ -80,6 +84,12 @@ public final class AirlineSystem {
     public Booking bookSeat(Passenger passenger, Flight flight, String seatNumber)
             throws SeatUnavailableException, InvalidBookingException {
         return bookingManager.createBooking(passenger, flight, seatNumber);
+    }
+
+    public void addBookingEventListener(BookingEventListener listener) {
+        if (listener != null) {
+            listeners.add(listener);
+        }
     }
 
     /**
@@ -106,7 +116,12 @@ public final class AirlineSystem {
 
         booking.attachPayment(payment.getPaymentId());
         bookingManager.confirmBooking(bookingId);
-        return ticketManager.generateTicket(booking);
+        Ticket ticket = ticketManager.generateTicket(booking);
+
+        for (BookingEventListener listener : List.copyOf(listeners)) {
+            listener.onBookingConfirmed(booking, ticket);
+        }
+        return ticket;
     }
 
     /**
@@ -128,10 +143,15 @@ public final class AirlineSystem {
             ticket.cancelTicket();
         }
 
+        boolean refunded = false;
         if (booking.getPaymentId() != null) {
-            return paymentManager.processRefund(booking.getPaymentId());
+            refunded = paymentManager.processRefund(booking.getPaymentId());
         }
-        return false;
+
+        for (BookingEventListener listener : List.copyOf(listeners)) {
+            listener.onBookingCancelled(booking, refunded);
+        }
+        return refunded;
     }
 
     /** Ticket for a booking, or null if it hasn't been paid for yet. */
