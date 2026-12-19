@@ -181,10 +181,29 @@ classDiagram
     classDef application fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
     classDef domain fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
     classDef persistence fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#172033
-    class Main,SceneNavigator,SearchFlightsView,SearchFlightsController,AdminView,AdminController presentation
-    class AirlineSystem,FlightManager,BookingManager,PaymentManager,TicketManager application
-    class Flight,DomesticFlight,InternationalFlight,Booking,Payment,Ticket,FlightFilter,PricingStrategy domain
-    class FlightRepository,InMemoryFlightRepository,BookingRepository,InMemoryBookingRepository persistence
+    class Main presentation
+    class SceneNavigator presentation
+    class SearchFlightsView presentation
+    class SearchFlightsController presentation
+    class AdminView presentation
+    class AdminController presentation
+    class AirlineSystem application
+    class FlightManager application
+    class BookingManager application
+    class PaymentManager application
+    class TicketManager application
+    class Flight domain
+    class DomesticFlight domain
+    class InternationalFlight domain
+    class Booking domain
+    class Payment domain
+    class Ticket domain
+    class FlightFilter domain
+    class PricingStrategy domain
+    class FlightRepository persistence
+    class InMemoryFlightRepository persistence
+    class BookingRepository persistence
+    class InMemoryBookingRepository persistence
 ```
 
 ### Backend and domain UML
@@ -250,9 +269,26 @@ classDiagram
     classDef model fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
     classDef service fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
     classDef contract fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#172033
-    class User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Flight,DomesticFlight,InternationalFlight,Booking,Payment,Ticket,CreditCardPayment,DigitalWalletPayment model
-    class FlightManager,BookingManager,PaymentManager,TicketManager service
-    class Comparable,PaymentMethod,Refundable contract
+    class User model
+    class Admin model
+    class Passenger model
+    class StandardPassenger model
+    class FrequentFlyerPassenger model
+    class Flight model
+    class DomesticFlight model
+    class InternationalFlight model
+    class Booking model
+    class Payment model
+    class Ticket model
+    class CreditCardPayment model
+    class DigitalWalletPayment model
+    class FlightManager service
+    class BookingManager service
+    class PaymentManager service
+    class TicketManager service
+    class Comparable contract
+    class PaymentMethod contract
+    class Refundable contract
 ```
 
 `FlightManager.sortFlights` is generic: `<T extends Comparable<T>>`. `Flight` implements `Comparable<Flight>` by comparing calculated prices, and the passenger search screen now calls this method from its **Price: Low to High** action.
@@ -728,12 +764,55 @@ classDiagram
     classDef storage fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#172033
     classDef state fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#172033
     classDef error fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#172033
-    class User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Airline,Airport,Flight,DomesticFlight,InternationalFlight,Seat,Booking,Payment,Ticket model
-    class UserManager,AirlineManager,FlightManager,SeatManager,BookingManager,PaymentManager,TicketManager,AirlineSystem,AppContext,LoyaltyPointsListener service
-    class UserRepository,AirlineRepository,FlightRepository,FlightFilter,Comparable,BookingRepository,PricingStrategy,PaymentRepository,PaymentMethod,Refundable,RefundPolicy,TicketRepository,BookingEventListener contract
-    class InMemoryUserRepository,InMemoryAirlineRepository,InMemoryFlightRepository,InMemoryBookingRepository,InMemoryPaymentRepository,InMemoryTicketRepository storage
-    class SeatClass,BookingStatus,PaymentStatus,TicketStatus state
-    class InvalidBookingException,SeatUnavailableException error
+    class User model
+    class Admin model
+    class Passenger model
+    class StandardPassenger model
+    class FrequentFlyerPassenger model
+    class Airline model
+    class Airport model
+    class Flight model
+    class DomesticFlight model
+    class InternationalFlight model
+    class Seat model
+    class Booking model
+    class Payment model
+    class Ticket model
+    class UserManager service
+    class AirlineManager service
+    class FlightManager service
+    class SeatManager service
+    class BookingManager service
+    class PaymentManager service
+    class TicketManager service
+    class AirlineSystem service
+    class AppContext service
+    class LoyaltyPointsListener service
+    class UserRepository contract
+    class AirlineRepository contract
+    class FlightRepository contract
+    class FlightFilter contract
+    class Comparable contract
+    class BookingRepository contract
+    class PricingStrategy contract
+    class PaymentRepository contract
+    class PaymentMethod contract
+    class Refundable contract
+    class RefundPolicy contract
+    class TicketRepository contract
+    class BookingEventListener contract
+    class InMemoryUserRepository storage
+    class InMemoryAirlineRepository storage
+    class InMemoryFlightRepository storage
+    class InMemoryBookingRepository storage
+    class InMemoryPaymentRepository storage
+    class InMemoryTicketRepository storage
+    class SeatClass state
+    class BookingStatus state
+    class PaymentStatus state
+    class TicketStatus state
+    class InvalidBookingException error
+    class SeatUnavailableException error
 ```
 
 ## JavaFX UI and controller UML
@@ -876,10 +955,38 @@ classDiagram
     classDef controller fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
     classDef view fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#172033
     classDef backend fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
-    class Main,AppContext,SceneNavigator app
-    class LoginController,SignupController,PassengerController,SearchFlightsController,SelectSeatController,MyBookingsController,AdminController controller
-    class LoginView,SignupView,PassengerView,AdminView,SearchFlightsView,SelectSeatView,MyBookingsView,ProfileView,AdminOverview,AdminFlights,AdminAirlines,AdminAirports,AdminUsers,AdminBookings,AdminPayments view
-    class AirlineSystem,UserManager,FlightManager,BookingManager,PaymentManager,TicketManager,SeatManager backend
+    class Main app
+    class AppContext app
+    class SceneNavigator app
+    class LoginController controller
+    class SignupController controller
+    class PassengerController controller
+    class SearchFlightsController controller
+    class SelectSeatController controller
+    class MyBookingsController controller
+    class AdminController controller
+    class LoginView view
+    class SignupView view
+    class PassengerView view
+    class AdminView view
+    class SearchFlightsView view
+    class SelectSeatView view
+    class MyBookingsView view
+    class ProfileView view
+    class AdminOverview view
+    class AdminFlights view
+    class AdminAirlines view
+    class AdminAirports view
+    class AdminUsers view
+    class AdminBookings view
+    class AdminPayments view
+    class AirlineSystem backend
+    class UserManager backend
+    class FlightManager backend
+    class BookingManager backend
+    class PaymentManager backend
+    class TicketManager backend
+    class SeatManager backend
 ```
 
 ### How the UML maps to the marking scheme
