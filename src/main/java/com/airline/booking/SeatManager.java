@@ -45,6 +45,12 @@ public class SeatManager {
         return available;
     }
 
+    public void removeSeats(Flight flight) {
+        if (flight != null) {
+            seats.remove(flight.getFlightId());
+        }
+    }
+
     public Seat findSeat(Flight flight, String seatNumber) {
         if (seatNumber == null) return null;
         for (Seat seat : getSeats(flight)) {
