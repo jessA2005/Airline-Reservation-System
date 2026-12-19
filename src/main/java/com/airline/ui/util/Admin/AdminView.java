@@ -3,13 +3,11 @@ package com.airline.ui.util.Admin;
 import com.airline.ui.controller.AdminController;
 import com.airline.ui.navigation.SceneNavigator;
 import com.airline.user.Admin;
-import javafx.geometry.Pos;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-import javafx.scene.shape.Circle;
 
 public class AdminView {
     private final SceneNavigator navigator;
@@ -17,10 +15,13 @@ public class AdminView {
     private AdminController controller;
 
     public AdminView(SceneNavigator navigator, Admin admin) {
-        this.navigator = navigator;
+        if (navigator == null) {
+            throw new IllegalArgumentException("SceneNavigator is required.");
+        }
         if (admin == null) {
             throw new IllegalArgumentException("Authenticated admin is required.");
         }
+        this.navigator = navigator;
         this.admin = admin;
     }
 
@@ -44,77 +45,51 @@ public class AdminView {
         HBox.setHgrow(contentBox, Priority.ALWAYS);
         overviewlayout.getChildren().add(hbox);
 
-        Scene adminOverview = new Scene(overviewlayout, 1024, 640);
+        Scene adminOverview = new Scene(overviewlayout, 1200, 700);
         adminOverview.getStylesheets().add(getClass().getResource("/com/airline/ui/css/style.css").toExternalForm());
 
         return adminOverview;
     }
 
     private VBox getSideBar() {
-        VBox vbox = new VBox();
-        vbox.getStyleClass().add("adminSidePanel");
-        vbox.setMaxWidth(400);
-        vbox.setPrefWidth(250);
-        vbox.setMinWidth(220);
-        vbox.setAlignment(Pos.TOP_LEFT);
+        VBox sidePanel = new VBox();
+        sidePanel.getStyleClass().add("passenger-sidepanel");
 
-        Image logoImg = new Image(getClass().getResourceAsStream("/com/airline/ui/images/logo.png"));
-        ImageView logoView = new ImageView(logoImg);
-        logoView.setFitHeight(24);      // CSS can't size an ImageView, so it's done here
-        logoView.setPreserveRatio(true);
-        logoView.getStyleClass().add("logo-icon");
+        Label menuLabel = new Label("MENU");
+        menuLabel.getStyleClass().add("menu-label");
 
-        Label brand = new Label("AeroBook");
-        brand.getStyleClass().add("logo-text");
+        sidePanel.getChildren().add(menuLabel);
 
-        HBox logo = new HBox(8, logoView, brand);
-        logo.setAlignment(Pos.CENTER_LEFT);
-        logo.getStyleClass().add("logo-box");
-
-        Label menuTitle = new Label("MENU");
-        menuTitle.getStyleClass().add("menu-title");
-
-        VBox menu = new VBox(4);
-        ToggleGroup group = new ToggleGroup();
-        String[] items = {"Overview", "Flights", "Airlines", "Airports", "Users", "Bookings", "Payments"};
-        for (String item : items) {
-            ToggleButton btn = new ToggleButton(item);
-            btn.getStyleClass().add("menu-item");
-            btn.setToggleGroup(group);
+        String[] items = { "Overview", "Flights", "Airlines", "Airports", "Users", "Bookings", "Payments" };
+        List<Button> navButtons = new ArrayList<>();
+        for (int i = 0; i < items.length; i++) {
+            String item = items[i];
+            Button btn = new Button(item);
+            btn.getStyleClass().add("nav-button");
+            if (i == 0) {
+                btn.getStyleClass().add("active");
+            }
             btn.setMaxWidth(Double.MAX_VALUE);
-            btn.setOnAction(e -> controller.goTo(item));
-            menu.getChildren().add(btn);
+            btn.setOnAction(e -> {
+                for (Button other : navButtons) {
+                    other.getStyleClass().remove("active");
+                }
+                btn.getStyleClass().add("active");
+                controller.goTo(item);
+            });
+            navButtons.add(btn);
+            sidePanel.getChildren().add(btn);
         }
-        group.getToggles().get(0).setSelected(true);
-
-        group.selectedToggleProperty().addListener((obs, oldValue, newValue) -> {
-            if (newValue == null) oldValue.setSelected(true);
-        });
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Circle circle = new Circle(18);
-        circle.getStyleClass().add("avatar-circle");
-        Label initials = new Label("SA");
-        initials.getStyleClass().add("avatar-text");
-        StackPane avatar = new StackPane(circle, initials);
+        Button btnSignout = new Button("Sign out");
+        btnSignout.getStyleClass().add("signout-button");
+        btnSignout.setMaxWidth(Double.MAX_VALUE);
+        btnSignout.setOnAction(e -> controller.logout());
 
-        Label name = new Label("System Admin");
-        name.getStyleClass().add("user-name");
-        Label role = new Label("Administrator");
-        role.getStyleClass().add("user-role");
-        VBox names = new VBox(2, name, role);
-
-        HBox userInfo = new HBox(10, avatar, names);
-        userInfo.setAlignment(Pos.CENTER_LEFT);
-
-        Button logoutButton = new Button("Logout");
-        logoutButton.getStyleClass().add("logout-button");
-        logoutButton.setMaxWidth(Double.MAX_VALUE);
-        logoutButton.setOnAction(e -> controller.logout());
-
-        vbox.getChildren().addAll(logo, menuTitle, menu, spacer, userInfo, logoutButton);
-        return vbox;
+        sidePanel.getChildren().addAll(spacer, btnSignout);
+        return sidePanel;
     }
 }

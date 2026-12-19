@@ -47,16 +47,13 @@ public class LoginController {
                 showMessage(Alert.AlertType.ERROR, "Login Failed",
                         "Incorrect email or password.");
             } else {
-                showMessage(Alert.AlertType.INFORMATION, "Login Successful",
-                        "Welcome!");
                 if (user instanceof Passenger passenger) {
                     navigator.showPassenger(passenger);
                 } else if (user instanceof Admin admin) {
                     navigator.showAdmin(admin);
                 }
-               
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             showMessage(Alert.AlertType.ERROR, "Error", e.getMessage());
         }
     }

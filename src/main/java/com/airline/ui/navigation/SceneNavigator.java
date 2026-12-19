@@ -43,6 +43,7 @@ public class SceneNavigator {
             throw new IllegalArgumentException("Authenticated admin is required.");
         }
         AdminView adminView = new AdminView(this, admin);
+
         stage.setScene(adminView.getScene());
     }
 }
