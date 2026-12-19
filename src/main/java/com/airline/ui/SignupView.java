@@ -1,17 +1,26 @@
 package com.airline.ui;
 
 import com.airline.ui.controller.SignupController;
+import com.airline.ui.navigation.SceneNavigator;
+import com.airline.user.UserManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.*;
-import javafx.stage.Stage;
 
 public class SignupView {
 
-    public Scene getScene(Stage primaryStage) {
+    private final SceneNavigator navigator;
+    private final UserManager userManager;
+
+    public SignupView(SceneNavigator navigator, UserManager userManager) {
+        this.navigator = navigator;
+        this.userManager = userManager;
+    }
+
+    public Scene getScene() {
         StackPane mainlayout = new StackPane();
         mainlayout.getStyleClass().add("mainlayout");
 
@@ -40,7 +49,6 @@ public class SignupView {
         sloganTitle.setMaxWidth(Double.MAX_VALUE);
 
         sidePanel.getChildren().addAll(logoView, sloganTitle);
-
 
         VBox signupPanel = new VBox();
         signupPanel.getStyleClass().add("loginPanel");
@@ -142,9 +150,9 @@ public class SignupView {
         createAccountBtn.setMaxWidth(Double.MAX_VALUE);
         VBox.setMargin(createAccountBtn, new Insets(0, 0, 10, 0));
 
-        // Keep form validation and UserManager registration out of the view layout code.
         SignupController signupController = new SignupController(
-                primaryStage,
+                navigator,
+                userManager,
                 fullNameField,
                 emailField,
                 passwordField,
@@ -152,6 +160,7 @@ public class SignupView {
                 passportField,
                 phoneField,
                 frequentFlyerBtn);
+                
         createAccountBtn.setOnAction(e -> signupController.onCreateAccountClicked());
 
 
@@ -163,10 +172,7 @@ public class SignupView {
 
         Button signInBtn = new Button("Sign in");
         signInBtn.getStyleClass().add("create-account-btn");
-        signInBtn.setOnAction(e -> {
-            LoginView loginView = new LoginView();
-            primaryStage.setScene(loginView.getScene(primaryStage));
-        });
+        signInBtn.setOnAction(e -> navigator.showLogin());
 
         signinRow.getChildren().addAll(alreadyLabel, signInBtn);
 

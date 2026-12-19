@@ -1,6 +1,8 @@
 package com.airline.ui;
 
 import com.airline.ui.controller.LoginController;
+import com.airline.ui.navigation.SceneNavigator;
+import com.airline.user.UserManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -8,11 +10,18 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.*;
-import javafx.stage.Stage;
 
 public class LoginView {
 
-    public Scene getScene(Stage primaryStage) {
+    private final SceneNavigator navigator;
+    private final UserManager userManager;
+
+    public LoginView(SceneNavigator navigator, UserManager userManager) {
+        this.navigator = navigator;
+        this.userManager = userManager;
+    }
+
+    public Scene getScene() {
         StackPane mainlayout = new StackPane();
         mainlayout.getStyleClass().add("mainlayout");
 
@@ -73,7 +82,7 @@ public class LoginView {
         signinButton.setMaxWidth(Double.MAX_VALUE);
         VBox.setMargin(signinButton, new Insets(18, 0, 14, 0));
 
-        LoginController l1 = new LoginController(primaryStage, emailField, passwordField);
+        LoginController l1 = new LoginController(emailField, passwordField, userManager, navigator);
         signinButton.setOnAction(e -> l1.onLoginBtnClicked());
         passwordField.setOnAction(e -> l1.onLoginBtnClicked());
 
@@ -86,10 +95,7 @@ public class LoginView {
 
         Button createAccountBtn = new Button("Start flying.");
         createAccountBtn.getStyleClass().add("create-account-btn");
-        createAccountBtn.setOnAction(e -> {
-            SignupView signUpView = new SignupView();
-            primaryStage.setScene(signUpView.getScene(primaryStage));
-        });
+        createAccountBtn.setOnAction(e -> navigator.showSignup());
 
         signupRow.getChildren().addAll(newPromptLabel, createAccountBtn);
 
@@ -104,7 +110,7 @@ public class LoginView {
 
         Button adminBtn = new Button("Admin");
         adminBtn.getStyleClass().add("demo-btn");
-        // Keep these demo credentials in sync with the users seeded by Main.
+
         adminBtn.setOnAction(e -> l1.fillDemoAccount("admin@mail.com", "admin123456789"));
 
         Button passengerBtn = new Button("Passenger");

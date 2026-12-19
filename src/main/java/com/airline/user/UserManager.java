@@ -1,12 +1,23 @@
 package com.airline.user;
 
-import java.util.ArrayList;
+import com.airline.user.repository.InMemoryUserRepository;
+import com.airline.user.repository.UserRepository;
 import java.util.List;
-import java.util.Locale;
 
 public class UserManager {
 
-    private final List<User> users = new ArrayList<>();
+    private final UserRepository repository;
+
+    public UserManager() {
+        this(new InMemoryUserRepository());
+    }
+
+    public UserManager(UserRepository repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("UserRepository cannot be null.");
+        }
+        this.repository = repository;
+    }
 
     public String registerUser(User user) {
         if (user == null) {
@@ -15,13 +26,11 @@ public class UserManager {
         if (findUser(user.getUserId()) != null) {
             throw new IllegalArgumentException("User with ID " + user.getUserId() + " already exists.");
         }
-        for (User u : users) {
-            if (u.getEmail().equalsIgnoreCase(user.getEmail())) {
-                throw new IllegalArgumentException("User with email " + user.getEmail() + " already exists.");
-            }
+        if (repository.findByEmail(user.getEmail()) != null) {
+            throw new IllegalArgumentException("User with email " + user.getEmail() + " already exists.");
         }
 
-        users.add(user);
+        repository.save(user);
         return "User registered Successfully";
     }
 
@@ -36,13 +45,10 @@ public class UserManager {
             throw new IllegalArgumentException("Please enter your password.");
         }
 
-        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
-        for (User user : users) {
-            if (user != null && user.getEmail().toLowerCase(Locale.ROOT).equals(normalizedEmail)
-                    && user.passwordMatches(password)) {
-                user.login();
-                return user;
-            }
+        User user = repository.findByEmail(email);
+        if (user != null && user.passwordMatches(password)) {
+            user.login();
+            return user;
         }
         return null;
     }
@@ -52,37 +58,29 @@ public class UserManager {
             throw new IllegalArgumentException("User ID must be positive.");
         }
 
-        for (User user : users) {
-            if (user != null && user.getUserId() == userId) {
-                return user;
-            }
-        }
-        return null;
+        return repository.findById(userId);
     }
 
     public boolean removeUser(int userId) {
-        User userToRemove = findUser(userId);
-
-        if (userToRemove != null) {
-            users.remove(userToRemove);
-            return true;
+        if (userId <= 0) {
+            throw new IllegalArgumentException("User ID must be positive.");
         }
-        return false;
+        return repository.deleteById(userId);
     }
 
- 
     public List<User> getAllUsers() {
-        return List.copyOf(users);
+        return repository.findAll();
     }
 
     @Deprecated
     public String displayUsers() {
-        if (users.isEmpty()) {
+        List<User> allUsers = repository.findAll();
+        if (allUsers.isEmpty()) {
             return "No users registered in the system.";
         }
 
         StringBuilder sb = new StringBuilder();
-        for (User user : users) {
+        for (User user : allUsers) {
             if (user == null) {
                 continue;
             }

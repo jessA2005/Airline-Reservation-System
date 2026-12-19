@@ -1,31 +1,35 @@
 package com.airline.ui.controller;
 
-import com.airline.system.AirlineSystem;
-import com.airline.ui.passenger.PassengerView;
+import com.airline.ui.navigation.SceneNavigator;
 import com.airline.user.Passenger;
 import com.airline.user.User;
 import com.airline.user.UserManager;
-
-
 import javafx.scene.control.Alert;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
+
 
 public class LoginController {
 
-    private final Stage primaryStage;
     private final TextField emailField;
     private final PasswordField passwordField;
-    private final UserManager userManager = AirlineSystem.getInstance().getUserManager();
+    private final UserManager userManager;
+    private final SceneNavigator navigator;
 
-    public LoginController(Stage primaryStage, TextField emailField, PasswordField passwordField) {
-        this.primaryStage = primaryStage;
+    public LoginController(
+            TextField emailField,
+            PasswordField passwordField,
+            UserManager userManager,
+            SceneNavigator navigator) {
+
         this.emailField = emailField;
         this.passwordField = passwordField;
+        this.userManager = userManager;
+        this.navigator = navigator;
     }
 
     public void onLoginBtnClicked() {
+        
         String email = emailField.getText();
         String password = passwordField.getText();
 
@@ -45,7 +49,7 @@ public class LoginController {
                 showMessage(Alert.AlertType.INFORMATION, "Login Successful",
                         "Welcome!");
                 if (user instanceof Passenger passenger) {
-                    primaryStage.setScene(new PassengerView(passenger).getScene(primaryStage));
+                    navigator.showPassenger(passenger);
                 }
             }
         } catch (IllegalArgumentException e) {

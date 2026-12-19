@@ -1,42 +1,29 @@
 package com.airline.ui.passenger;
 
-import com.airline.booking.Seat;
-import com.airline.flight.Airport;
-import com.airline.flight.DomesticFlight;
-import com.airline.flight.Flight;
-import com.airline.system.AirlineSystem;
-import com.airline.user.Passenger;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.ChoiceDialog;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import com.airline.flight.*;
+import com.airline.system.*;
+import com.airline.ui.controller.SearchFlightsController;
+import com.airline.user.*;
+import java.time.format.*;
+import java.util.*;
+import java.util.function.Consumer;
+import javafx.geometry.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 public class SearchFlightsView {
     private final Passenger passenger;
-    private final Runnable onBookingCreated;
-    private final AirlineSystem system = AirlineSystem.getInstance();
+    private final SearchFlightsController controller;
+
     private final VBox flightsList = new VBox(12);
     private final Label countLabel = new Label();
     private ComboBox<Airport> fromCombo;
     private ComboBox<Airport> toCombo;
     private DatePicker datePicker;
 
-    public SearchFlightsView(Passenger passenger, Runnable onBookingCreated) {
+    public SearchFlightsView(Passenger passenger, AirlineSystem system, Consumer<Flight> onSelectSeat) {
         this.passenger = passenger;
-        this.onBookingCreated = onBookingCreated;
+        this.controller = new SearchFlightsController(system, onSelectSeat);
     }
 
     public VBox getView() {
@@ -74,6 +61,7 @@ public class SearchFlightsView {
                 createField("From", fromCombo),
                 createField("To", toCombo),
                 createField("Departure date", datePicker));
+
         Button searchButton = new Button("Search flights");
         searchButton.getStyleClass().add("btn-primary");
         Button clearButton = new Button("Clear");
@@ -95,21 +83,25 @@ public class SearchFlightsView {
         scrollPane.setFitToWidth(true);
         VBox.setVgrow(scrollPane, Priority.ALWAYS);
 
-        loadAirports();
-        searchButton.setOnAction(event -> renderFlights(getFilteredFlights()));
+        List<Airport> airports = controller.getAvailableAirports();
+        fromCombo.getItems().setAll(airports);
+        toCombo.getItems().setAll(airports);
+
+        searchButton.setOnAction(event -> renderFlights(
+                controller.filterFlights(fromCombo.getValue(), toCombo.getValue(), datePicker.getValue())));
         clearButton.setOnAction(event -> {
             fromCombo.setValue(null);
             toCombo.setValue(null);
             datePicker.setValue(null);
-            renderFlights(system.getFlightManager().getAllFlights());
+            renderFlights(controller.getAllFlights());
         });
-        renderFlights(system.getFlightManager().getAllFlights());
+        renderFlights(controller.getAllFlights());
 
         contentPanel.getChildren().addAll(headerBox, searchCard, listHeader, scrollPane);
         return contentPanel;
     }
 
-    private VBox createField(String labelText, javafx.scene.control.Control control) {
+    private VBox createField(String labelText, Control control) {
         VBox box = new VBox(6);
         box.setPrefWidth(180);
         HBox.setHgrow(box, Priority.ALWAYS);
@@ -117,38 +109,6 @@ public class SearchFlightsView {
         label.getStyleClass().add("search-label");
         box.getChildren().addAll(label, control);
         return box;
-    }
-
-    private void loadAirports() {
-        List<Airport> airports = new ArrayList<>();
-        for (Flight flight : system.getFlightManager().getAllFlights()) {
-            addAirportIfMissing(airports, flight.getOrigin());
-            addAirportIfMissing(airports, flight.getDestination());
-        }
-        fromCombo.getItems().setAll(airports);
-        toCombo.getItems().setAll(airports);
-    }
-
-    private void addAirportIfMissing(List<Airport> airports, Airport candidate) {
-        boolean exists = airports.stream().anyMatch(airport ->
-                airport.getAirportCode().equalsIgnoreCase(candidate.getAirportCode()));
-        if (!exists) {
-            airports.add(candidate);
-        }
-    }
-
-    private List<Flight> getFilteredFlights() {
-        Airport from = fromCombo.getValue();
-        Airport to = toCombo.getValue();
-        LocalDate date = datePicker.getValue();
-        return system.getFlightManager().getAllFlights().stream()
-                .filter(flight -> from == null || flight.getOrigin().getAirportCode()
-                        .equalsIgnoreCase(from.getAirportCode()))
-                .filter(flight -> to == null || flight.getDestination().getAirportCode()
-                        .equalsIgnoreCase(to.getAirportCode()))
-                .filter(flight -> date == null || (flight.getDepartureTime() != null
-                        && flight.getDepartureTime().toLocalDate().equals(date)))
-                .toList();
     }
 
     private void renderFlights(List<Flight> flights) {
@@ -189,20 +149,20 @@ public class SearchFlightsView {
         departure.getStyleClass().add("flight-meta");
         departure.setPrefWidth(150);
 
-        int availableSeats = system.getSeatManager().getAvailableSeats(flight).size();
+        int availableSeats = controller.getAvailableSeatCount(flight);
         Label seats = new Label(availableSeats + " seats left");
         seats.getStyleClass().add("flight-sub-text");
         seats.setPrefWidth(95);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Label price = new Label(String.format(java.util.Locale.US, "$%.2f", flight.calculatePrice()));
+        Label price = new Label(String.format(Locale.US, "$%.2f", flight.calculatePrice()));
         price.getStyleClass().add("flight-price");
 
         Button selectSeat = new Button("Select seat");
         selectSeat.getStyleClass().add("btn-select-seat");
         selectSeat.setDisable(availableSeats == 0);
-        selectSeat.setOnAction(event -> createBooking(flight));
+        selectSeat.setOnAction(event -> controller.onSelectSeatClicked(flight));
 
         card.getChildren().addAll(flightBox, routeBox, departure, seats, spacer, price, selectSeat);
         return card;
@@ -213,28 +173,5 @@ public class SearchFlightsView {
             return "Schedule unavailable";
         }
         return flight.getDepartureTime().format(DateTimeFormatter.ofPattern("EEE d MMM, HH:mm"));
-    }
-
-    private void createBooking(Flight flight) {
-        List<Seat> availableSeats = system.getSeatManager().getAvailableSeats(flight);
-        if (availableSeats.isEmpty()) {
-            new Alert(Alert.AlertType.INFORMATION, "No seats remain on this flight.").showAndWait();
-            renderFlights(getFilteredFlights());
-            return;
-        }
-        ChoiceDialog<Seat> seatDialog = new ChoiceDialog<>(availableSeats.get(0), availableSeats);
-        seatDialog.setTitle("Choose a seat");
-        seatDialog.setHeaderText("Select an available seat on " + flight.getFlightId());
-        seatDialog.setContentText("Seat:");
-        seatDialog.showAndWait().ifPresent(seat -> {
-            try {
-                var booking = system.bookSeat(passenger, flight, seat.getSeatNumber());
-                new Alert(Alert.AlertType.INFORMATION, "Seat reserved. Booking " + booking.getBookingId()
-                        + " is pending payment. Open My bookings to pay and receive your ticket.").showAndWait();
-                onBookingCreated.run();
-            } catch (Exception exception) {
-                new Alert(Alert.AlertType.ERROR, exception.getMessage()).showAndWait();
-            }
-        });
     }
 }
