@@ -1,14 +1,22 @@
 package com.airline.flight;
 
-import java.util.ArrayList;
+import com.airline.flight.repository.AirlineRepository;
+import com.airline.flight.repository.InMemoryAirlineRepository;
+
 import java.util.List;
 
-
 public class AirlineManager {
-    private final List<Airline> airlines;
+    private final AirlineRepository repository;
 
     public AirlineManager() {
-        this.airlines = new ArrayList<>();
+        this(new InMemoryAirlineRepository());
+    }
+
+    public AirlineManager(AirlineRepository repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("AirlineRepository cannot be null.");
+        }
+        this.repository = repository;
     }
 
     public void addAirline(Airline airline) {
@@ -18,48 +26,38 @@ public class AirlineManager {
         if (findAirline(airline.getAirlineId()) != null) {
             throw new IllegalArgumentException("Airline with ID " + airline.getAirlineId() + " already exists.");
         }
-        airlines.add(airline);
+        repository.save(airline);
     }
 
     public boolean removeAirline(String airlineId) {
         if (airlineId == null || airlineId.trim().isEmpty()) {
             return false;
         }
-        for (int i = 0; i < airlines.size(); i++) {
-            if (airlines.get(i).getAirlineId().equalsIgnoreCase(airlineId)) {
-                airlines.remove(i);
-                return true;
-            }
-        }
-        return false;
+        return repository.deleteById(airlineId);
     }
 
     public Airline findAirline(String airlineId) {
         if (airlineId == null || airlineId.trim().isEmpty()) {
             return null;
         }
-        for (Airline airline : airlines) {
-            if (airline.getAirlineId().equalsIgnoreCase(airlineId)) {
-                return airline;
-            }
-        }
-        return null;
+        return repository.findById(airlineId);
     }
 
     /** Defensive snapshot for UI tables and reports. */
     public List<Airline> getAllAirlines() {
-        return List.copyOf(airlines);
+        return repository.findAll();
     }
 
     /** Legacy console presentation; remove after callers use getAllAirlines(). */
     @Deprecated
     public void displayAirlines() {
-        if (airlines.isEmpty()) {
+        List<Airline> allAirlines = repository.findAll();
+        if (allAirlines.isEmpty()) {
             System.out.println("No airlines available.");
             return;
         }
         System.out.println("=== Airlines List ===");
-        for (Airline airline : airlines) {
+        for (Airline airline : allAirlines) {
             airline.displayInfo();
         }
     }
