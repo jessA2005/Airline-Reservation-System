@@ -108,12 +108,13 @@ public class MyBookingsView {
     }
 
     private HBox createBookingCard(Booking booking) {
-        HBox card = new HBox(16);
+        HBox card = new HBox(12);
         card.getStyleClass().add("flight-card");
         card.setAlignment(Pos.CENTER_LEFT);
 
         VBox bookingBox = new VBox(2);
-        bookingBox.setPrefWidth(105);
+        bookingBox.setPrefWidth(95);
+        bookingBox.setMinWidth(95);
         Label bookingId = new Label("BK-" + booking.getBookingId().substring(0, 8));
         bookingId.getStyleClass().add("flight-main-text");
         Label flightId = new Label(booking.getFlight().getFlightId());
@@ -121,7 +122,8 @@ public class MyBookingsView {
         bookingBox.getChildren().addAll(bookingId, flightId);
 
         VBox routeBox = new VBox(2);
-        routeBox.setPrefWidth(155);
+        routeBox.setPrefWidth(130);
+        routeBox.setMinWidth(120);
         Label route = new Label(booking.getFlight().getOrigin().getAirportCode() + " → "
                 + booking.getFlight().getDestination().getAirportCode());
         route.getStyleClass().add("flight-main-text");
@@ -134,22 +136,31 @@ public class MyBookingsView {
                 : booking.getFlight().getDepartureTime().format(
                         java.time.format.DateTimeFormatter.ofPattern("EEE d MMM, HH:mm")));
         departure.getStyleClass().add("flight-meta");
-        departure.setPrefWidth(150);
+        departure.setPrefWidth(125);
+        departure.setMinWidth(115);
 
         Label status = new Label(booking.getStatus().toString());
-        status.getStyleClass().add(booking.getStatus() == BookingStatus.CANCELLED
-                ? "badge-cancelled" : "badge-confirmed");
+        String badgeClass = switch (booking.getStatus()) {
+            case CONFIRMED -> "badge-confirmed";
+            case PENDING -> "badge-pending";
+            case CANCELLED -> "badge-cancelled";
+        };
+        status.getStyleClass().add(badgeClass);
+        status.setMinWidth(Region.USE_PREF_SIZE);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Label total = new Label(String.format(Locale.US, "$%.2f", booking.getTotalAmount()));
         total.getStyleClass().add("flight-price");
+        total.setMinWidth(Region.USE_PREF_SIZE);
 
         HBox actions = new HBox(8);
         actions.setAlignment(Pos.CENTER_RIGHT);
+        actions.setMinWidth(Region.USE_PREF_SIZE);
         if (booking.getStatus() == BookingStatus.PENDING) {
             Button payButton = new Button("Pay");
             payButton.getStyleClass().add("btn-select-seat");
+            payButton.setMinWidth(Region.USE_PREF_SIZE);
             payButton.setOnAction(event -> {
                 if (controller.payBooking(booking)) {
                     refreshBookings();
@@ -159,12 +170,14 @@ public class MyBookingsView {
         } else if (booking.getStatus() == BookingStatus.CONFIRMED) {
             Button ticketButton = new Button("View ticket");
             ticketButton.getStyleClass().add("btn-select-seat");
+            ticketButton.setMinWidth(Region.USE_PREF_SIZE);
             ticketButton.setOnAction(event -> controller.showTicket(booking));
             actions.getChildren().add(ticketButton);
         }
         if (booking.getStatus() != BookingStatus.CANCELLED) {
             Button cancelButton = new Button("Cancel");
             cancelButton.getStyleClass().add("btn-cancel-booking");
+            cancelButton.setMinWidth(Region.USE_PREF_SIZE);
             cancelButton.setOnAction(event -> {
                 if (controller.cancelBooking(booking)) {
                     refreshBookings();

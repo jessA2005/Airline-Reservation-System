@@ -20,7 +20,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class PaymentView {
@@ -48,7 +47,7 @@ public class PaymentView {
         VBox root = new VBox();
         root.getStyleClass().add("payment-shell");
 
-        root.getChildren().setAll(buildHeader("Complete payment", "Choose a simulated payment method."),
+        root.getChildren().setAll(buildHeader("Complete payment", "Choose a payment method."),
                 buildPaymentForm(stage, root));
 
         Scene scene = new Scene(root, 480, 600);
@@ -108,12 +107,12 @@ public class PaymentView {
         methodLabel.getStyleClass().add("field-label");
 
         ToggleGroup methodGroup = new ToggleGroup();
-        ToggleButton cardBtn = new ToggleButton("Credit card (demo)");
+        ToggleButton cardBtn = new ToggleButton("Credit card");
         cardBtn.setToggleGroup(methodGroup);
         cardBtn.setSelected(true);
         cardBtn.getStyleClass().add("segment-btn");
 
-        ToggleButton walletBtn = new ToggleButton("Digital wallet (demo)");
+        ToggleButton walletBtn = new ToggleButton("Digital wallet");
         walletBtn.setToggleGroup(methodGroup);
         walletBtn.getStyleClass().add("segment-btn");
 
@@ -140,7 +139,7 @@ public class PaymentView {
         providerField.getStyleClass().add("input-field");
 
         TextField accountField = new TextField();
-        accountField.setPromptText("Enter a demo wallet account");
+        accountField.setPromptText("Enter your wallet account");
         accountField.getStyleClass().add("input-field");
 
         VBox walletFields = new VBox(12,
@@ -199,7 +198,7 @@ public class PaymentView {
                         return;
                     }
                     if (cardNumber.isEmpty()) {
-                        showError(errorLabel, "Please enter a demo card number (at least 16 digits).");
+                        showError(errorLabel, "Please enter a card number (at least 16 digits).");
                         return;
                     }
                     method = new CreditCardPayment(cardNumber, cardholder);
@@ -211,7 +210,7 @@ public class PaymentView {
                         return;
                     }
                     if (account.isEmpty()) {
-                        showError(errorLabel, "Please enter a demo wallet account.");
+                        showError(errorLabel, "Please enter a wallet account.");
                         return;
                     }
                     method = new DigitalWalletPayment(provider, account);

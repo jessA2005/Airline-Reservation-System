@@ -8,13 +8,10 @@ import java.util.List;
 
 public abstract class Passenger extends User {
 
-    // Keep the accepted passport format broad across countries, while rejecting
-    // obviously incomplete values such as "123".
+
     private static final int MIN_PASSPORT_LENGTH = 6;
     private static final int MAX_PASSPORT_LENGTH = 20;
     private static final String PASSPORT_PATTERN = "[A-Za-z0-9]+";
-    // E.164 allows at most 15 digits. Spaces, parentheses, dots and hyphens are
-    // accepted for readability, then removed before validating the digit count.
     private static final String PHONE_DIGITS_PATTERN = "\\+?[0-9]{7,15}";
 
     protected String passportNumber;
@@ -76,8 +73,6 @@ public Booking cancelBooking(
 
         return manager.cancelBooking(bookingId);
     }
-
-    public abstract String displayInfo();
 
     public String getPassportNumber() {
         return passportNumber;

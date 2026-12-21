@@ -79,7 +79,7 @@ public class MyBookingsController {
         try {
             boolean refunded = system.cancelBooking(passenger, booking.getBookingId());
             showMessage(Alert.AlertType.INFORMATION, "Booking cancelled",
-                    refunded ? "The booking was cancelled and the demo refund succeeded."
+                    refunded ? "The booking was cancelled and the refund succeeded."
                             : "The booking was cancelled. No refund was issued.");
             return true;
         } catch (Exception exception) {

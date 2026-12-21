@@ -17,12 +17,4 @@ public class StandardPassenger extends Passenger {
                 phoneNumber);
 
     }
-
-    @Override
-    public String displayInfo() {
-        return
-                "Standard Passenger" + this.getProfile() +
-                "\nPassportNumber: " + passportNumber +
-                "\nPhonenumber: " + phoneNumber;
-    }
 }

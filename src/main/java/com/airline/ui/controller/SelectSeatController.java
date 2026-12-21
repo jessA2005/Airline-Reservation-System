@@ -5,6 +5,7 @@ import com.airline.booking.Seat;
 import com.airline.booking.SeatClass;
 import com.airline.booking.exception.InvalidBookingException;
 import com.airline.booking.exception.SeatUnavailableException;
+import com.airline.booking.pricing.StandardPricingStrategy;
 import com.airline.flight.Flight;
 import com.airline.system.AirlineSystem;
 import com.airline.user.Passenger;
@@ -18,6 +19,7 @@ public class SelectSeatController {
     private final AirlineSystem system;
     private final Flight flight;
     private final PassengerController passengerController;
+    private final StandardPricingStrategy standardPricing = new StandardPricingStrategy();
 
     public SelectSeatController(
             Passenger passenger,
@@ -35,6 +37,10 @@ public class SelectSeatController {
 
     public double getDiscountRate() {
         return system.getBookingManager().getDiscountRate(passenger);
+    }
+
+    public double calculateOriginalCabinPrice(SeatClass seatClass) {
+        return standardPricing.calculate(flight, new Seat("PRICE-PREVIEW", seatClass), passenger);
     }
 
     public double calculateCabinPrice(SeatClass seatClass) {
@@ -61,10 +67,7 @@ public class SelectSeatController {
             return;
         }
         try {
-            Booking booking = system.bookSeat(passenger, flight, selectedSeat.getSeatNumber());
-            showMessage(Alert.AlertType.INFORMATION, "Seat reserved",
-                    "Seat reserved. Booking " + booking.getBookingId()
-                    + " is pending payment. Open My bookings to pay and receive your ticket.");
+            system.bookSeat(passenger, flight, selectedSeat.getSeatNumber());
             passengerController.showMyBookings();
         } catch (SeatUnavailableException | InvalidBookingException exception) {
             showMessage(Alert.AlertType.ERROR, "Booking failed", exception.getMessage());

@@ -451,6 +451,15 @@
     -fx-padding: 4px 12px;
 }
 
+.badge-pending {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #b45309;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 4px 12px;
+}
+
 .badge-cancelled {
     -fx-background-color: #fee2e2;
     -fx-text-fill: #b91c1c;
@@ -523,6 +532,12 @@
     -fx-text-fill: #0f172a;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
+}
+
+.cabin-price-original {
+    -fx-fill: #94a3b8;
+    -fx-font-size: 13px;
+    -fx-strikethrough: true;
 }
 
 .cabin-desc {
