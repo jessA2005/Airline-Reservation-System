@@ -143,19 +143,29 @@ classDiagram
         class TicketManager
     }
     namespace Domain_Model {
-        class Flight
+        class Flight {
+            <<abstract>>
+        }
         class DomesticFlight
         class InternationalFlight
         class Booking
         class Payment
         class Ticket
-        class FlightFilter
-        class PricingStrategy
+        class FlightFilter {
+            <<interface>>
+        }
+        class PricingStrategy {
+            <<interface>>
+        }
     }
     namespace Persistence_Adapters {
-        class FlightRepository
+        class FlightRepository {
+            <<interface>>
+        }
         class InMemoryFlightRepository
-        class BookingRepository
+        class BookingRepository {
+            <<interface>>
+        }
         class InMemoryBookingRepository
     }
 
@@ -513,6 +523,8 @@ classDiagram
         -BookingRepository repository
         -SeatManager seatManager
         -PricingStrategy pricingStrategy
+        +calculatePrice(Flight, SeatClass, Passenger) double
+        +getDiscountRate(Passenger) double
         +createBooking(Passenger, Flight, Seat) Booking
         +findBooking(String) Booking
         +confirmBooking(String) Booking
@@ -536,10 +548,17 @@ classDiagram
     class PricingStrategy {
         <<interface>>
         +calculate(Flight, Seat, Passenger) double
+        +getDiscountRate(Passenger) double
     }
 
     class StandardPricingStrategy {
         +calculate(Flight, Seat, Passenger) double
+    }
+
+    class FrequentFlyerPricingStrategy {
+        -StandardPricingStrategy standardPricing
+        +calculate(Flight, Seat, Passenger) double
+        +getDiscountRate(Passenger) double
     }
 
     class SeatClass {
@@ -564,6 +583,10 @@ classDiagram
         <<exception>>
     }
 
+    class BookNotFoundException {
+        <<exception>>
+    }
+
     Seat --> SeatClass
     SeatManager o-- Seat : tracks
     Booking --> Passenger : passenger
@@ -576,7 +599,10 @@ classDiagram
     BookingManager --> PricingStrategy : prices bookings
     BookingManager ..> InvalidBookingException : throws
     BookingManager ..> SeatUnavailableException : throws
+    BookingManager ..> BookNotFoundException : throws
     PricingStrategy <|.. StandardPricingStrategy
+    PricingStrategy <|.. FrequentFlyerPricingStrategy
+    FrequentFlyerPricingStrategy --> StandardPricingStrategy : delegates base fare
     BookingManager o-- Booking : manages
 
     class Payment {
@@ -714,6 +740,7 @@ classDiagram
         -List~BookingEventListener~ listeners
         +getInstance() AirlineSystem
         +addFlight(Flight) void
+        +cancelFlight(String) void
         +cancelFlightsUsingAirport(Airport) int
         +bookSeat(Passenger, Flight, String) Booking
         +payAndConfirm(String, PaymentMethod) Ticket
@@ -759,12 +786,12 @@ classDiagram
     classDef storage fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#172033
     classDef state fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#172033
     classDef error fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#172033
-    cssClass "User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Airline,Airport,Flight,DomesticFlight,InternationalFlight,Seat,Booking,Payment,CreditCardPayment,DigitalWalletPayment,Ticket,RouteFlightFilter,StandardPricingStrategy,FullRefundPolicy" model
+    cssClass "User,Admin,Passenger,StandardPassenger,FrequentFlyerPassenger,Airline,Airport,Flight,DomesticFlight,InternationalFlight,Seat,Booking,Payment,CreditCardPayment,DigitalWalletPayment,Ticket,RouteFlightFilter,StandardPricingStrategy,FrequentFlyerPricingStrategy,FullRefundPolicy" model
     cssClass "UserManager,AirlineManager,FlightManager,SeatManager,BookingManager,PaymentManager,TicketManager,AirlineSystem,AppContext,LoyaltyPointsListener" service
     cssClass "UserRepository,AirlineRepository,FlightRepository,FlightFilter,Comparable,BookingRepository,PricingStrategy,PaymentRepository,PaymentMethod,Refundable,RefundPolicy,TicketRepository,BookingEventListener" contract
     cssClass "InMemoryUserRepository,InMemoryAirlineRepository,InMemoryFlightRepository,InMemoryBookingRepository,InMemoryPaymentRepository,InMemoryTicketRepository" storage
     cssClass "SeatClass,BookingStatus,PaymentStatus,TicketStatus,FlightStatus" state
-    cssClass "InvalidBookingException,SeatUnavailableException" error
+    cssClass "InvalidBookingException,SeatUnavailableException,BookNotFoundException" error
 ```
 
 ## JavaFX UI and controller UML
@@ -849,6 +876,7 @@ classDiagram
         +getPaymentManager() PaymentManager
         +getAirports() List~Airport~
         +addFlight(Flight) void
+        +cancelFlight(String) void
         +removeAirport(Airport) int
         +goTo(String) void
         +logout() void
@@ -868,6 +896,8 @@ classDiagram
     class SearchFlightsView
     class SelectSeatView
     class MyBookingsView
+    class PaymentView
+    class TicketView
     class ProfileView
 
     Main ..> AppContext : creates
@@ -886,7 +916,10 @@ classDiagram
     SearchFlightsView ..> SearchFlightsController : delegates search
     SelectSeatView ..> SelectSeatController : delegates booking
     MyBookingsView ..> MyBookingsController : delegates booking actions
-    ProfileView ..> PassengerController : uses passenger context
+    MyBookingsController ..> PaymentView : opens payment dialog
+    MyBookingsController ..> TicketView : displays ticket
+    PaymentView ..> AirlineSystem : pays and confirms
+    PassengerController ..> ProfileView : displays
     AdminView ..> AdminController : delegates admin actions
     AdminController ..> SceneNavigator : logs out via
     AdminController ..> AdminOverview : displays page
@@ -905,8 +938,7 @@ classDiagram
     SearchFlightsController ..> FlightManager : generic fare sort
     SelectSeatController ..> AirlineSystem : books and prices
     MyBookingsController ..> AirlineSystem : manages bookings, payment, tickets
-    AdminController ..> AirlineSystem : adds flights and accesses managers
-    AdminController ..> AirlineSystem : cancels flights affected by airport removal
+    AdminController ..> AirlineSystem : manages flights, cancellations, and managers
 
     classDef app fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px,color:#172033
     classDef controller fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#172033
@@ -914,7 +946,7 @@ classDiagram
     classDef backend fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#172033
     cssClass "Main,AppContext,SceneNavigator" app
     cssClass "LoginController,SignupController,PassengerController,SearchFlightsController,SelectSeatController,MyBookingsController,AdminController" controller
-    cssClass "LoginView,SignupView,PassengerView,AdminView,SearchFlightsView,SelectSeatView,MyBookingsView,ProfileView,AdminOverview,AdminFlights,AdminAirlines,AdminAirports,AdminUsers,AdminBookings,AdminPayments" view
+    cssClass "LoginView,SignupView,PassengerView,AdminView,SearchFlightsView,SelectSeatView,MyBookingsView,PaymentView,TicketView,ProfileView,AdminOverview,AdminFlights,AdminAirlines,AdminAirports,AdminUsers,AdminBookings,AdminPayments" view
     cssClass "AirlineSystem,UserManager,FlightManager" backend
 ```
 
