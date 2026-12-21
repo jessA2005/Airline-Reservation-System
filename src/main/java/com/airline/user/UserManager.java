@@ -71,27 +71,4 @@ public class UserManager {
     public List<User> getAllUsers() {
         return repository.findAll();
     }
-
-    @Deprecated
-    public String displayUsers() {
-        List<User> allUsers = repository.findAll();
-        if (allUsers.isEmpty()) {
-            return "No users registered in the system.";
-        }
-
-        StringBuilder sb = new StringBuilder();
-        for (User user : allUsers) {
-            if (user == null) {
-                continue;
-            }
-            if (user instanceof Passenger) {
-                sb.append(((Passenger) user).displayInfo());
-            } else {
-                sb.append("Admin: ").append(user.getProfile());
-            }
-            sb.append("\n----------------------\n");
-        }
-
-        return sb.toString();
-    }
 }

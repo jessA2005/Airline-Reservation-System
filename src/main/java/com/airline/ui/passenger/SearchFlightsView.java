@@ -34,7 +34,7 @@ public class SearchFlightsView {
         contentPanel.setPadding(new Insets(30, 35, 30, 35));
 
         VBox headerBox = new VBox(4);
-        Label titleLabel = new Label("Hello, " + passenger.getName() + "!");
+        Label titleLabel = new Label("Hello, " + "Traveler" + "!");
         titleLabel.getStyleClass().add("hello-title");
         Label subtitleLabel = new Label("Find and book your next flight.");
         subtitleLabel.getStyleClass().add("page-subtitle");

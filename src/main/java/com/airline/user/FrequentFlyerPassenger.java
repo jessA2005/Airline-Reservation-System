@@ -51,15 +51,7 @@ public class FrequentFlyerPassenger extends Passenger {
         }
         return "Insufficient points for redemption.";
     }
-
-    @Override
-    public String displayInfo() {
-        return
-                "Frequent Flyer Passenger" + this.getProfile() + "\nPassportNumber: " + passportNumber
-                + "\nPhonenumber: " + phoneNumber + "\nMembershiplevel: " + membershipLevel
-                + "\nPoints: " + loyaltyPoints;
-    }
-
+    
     public int getLoyaltyPoints() {
         return loyaltyPoints;
     }
